@@ -163,6 +163,55 @@ The team ran 36 menu-flow checks in the Unity Editor, and all passed. The checks
 ![Project Rogue title screen with Start game, Settings, and Quit](../docs/testing/ui-menu-title.png)
 
 *Figure 3 - Title screen for the single-arena prototype. Start game loads the playable arena directly.*
+### Design
+
+> Task: #49 · Epics: #29, #30, #31 · Stories: #32–#41
+
+Status: proposal draft for team review. These diagrams summarize responsibilities; they do not finalize APIs or certify an integrated game.
+
+#### Gameplay architecture
+
+Movement and combat have prototype foundations in merged PRs #44 and #45. The remaining boxes represent proposed systems or integrations drawn from the gameplay brief and proposal objectives. Arrows show intended information flow, not existing method calls. Dashed boxes identify planned work; solid boxes identify prototype foundations.
+
+```mermaid
+flowchart TB
+    I[Input] --> A[Movement and combat actions]
+    A --> C[Shared combat and resources]
+    P[Build progression and effects - planned] --> C
+    C --> E[Enemy encounters and completion - planned]
+    E --> R[Rewards and branching routes - planned]
+    R --> P
+    R --> H[Handcrafted rooms and transitions - integration planned]
+    H --> A
+    style P stroke-dasharray: 6 4
+    style E stroke-dasharray: 6 4
+    style R stroke-dasharray: 6 4
+    style H stroke-dasharray: 6 4
+```
+
+### System context
+
+The intended delivery is a local Windows game. The player supplies input and receives audiovisual feedback. The team builds and distributes the application and its content. Playtest observations inform revisions; no automatic telemetry service is implied. GitHub supports source review and artifact handling, rather than gameplay execution.
+
+```mermaid
+flowchart LR
+    D[Team source and build process] -->|Windows build and content| G[Local Windows game]
+    P[Player] -->|Input| G
+    G -->|Audiovisual feedback| P
+    P -->|Recorded choices and explanations| T[Team playtest analysis]
+    T -->|Findings for revisions| D
+```
+
+#### Evidence and boundaries
+
+- `prototype/ProjectRogue/ProjectSettings/ProjectVersion.txt` identifies Unity 6000.3.25f1.
+- `prototype/ProjectRogue/Packages/manifest.json` lists the Input System and Universal Render Pipeline.
+- `PlayerCombat`, `ResourcePool`, and `CombatResolver` establish the combat foundation; they do not constitute the full progression and encounter loop.
+- [Movement PR #44](https://github.com/austin2578/CPSC490-G18-ProStrats/pull/44) records traversal demonstrations. [Combat PR #45](https://github.com/austin2578/CPSC490-G18-ProStrats/pull/45) records separate combat demonstrations and limitations.
+- The earlier design brief's fixed-class descriptions are superseded for this draft by the approved weapon-and-element direction. The proposal's earlier sections and issue criteria still require team reconciliation.
+- Save-file format, detailed module APIs, controller support, final packaging, performance requirements, and balance formulas remain undecided.
+
+The Mermaid blocks above are editable diagram sources. The accompanying SVG files are exported views used by proposal §4. Update both representations together when the reviewed design changes.
 
 ### Specification and design document index
 
@@ -175,6 +224,40 @@ The team ran 36 menu-flow checks in the Unity Editor, and all passed. The checks
 | [Sprint 1 review](../docs/sprint-reviews/sprint-1.md) | Progress evidence | Completed increments, limitations, and carry-over | Existing; carry-over details require confirmation |
 
 The course example specification and design are reference material, not Project Rogue specifications. Feature specifications must define acceptance checks, dependencies, and scope before dependent implementation. The [playtest protocol](../docs/testing/playtest-protocol.md), tracked by [[task:#48]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/48), defines readiness requirements, consistent tester instructions, a session recording template, follow-up questions, and an analysis plan for Objective 3.3. This document prepares the study; conducting at least five full-study sessions and reporting their results remain part of [[story:#41]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/41).
+
+Each specification and design document is listed here with the objectives it serves, as it is added to `docs/specs/` and `docs/design/`.
+
+The Goal 1 specification, [`docs/specs/flexible-character-progression.md`](../docs/specs/goal1-flexible-player-progression.md), defines the starting profiles, the five attributes and three resources, run-local leveling and respec, weapon progression with scaling grades, Mastery, affixes and skills, and the boon, effect, and status system. It serves Objectives 1.1 to 1.4 and addresses problems P1 and P3. [[task:#29]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/29 "Goal 1 specification")
+
+The Goal 2 specification, [`docs/specs/action-gameplay.md`](../docs/specs/goal-2-action-gameplay-spec.md), defines movement and traversal, the shared combat pipeline, and enemy encounters as testable requirements, with the dependencies between them and the decisions still open. It serves Objectives 2.1 to 2.3 and addresses problems P1 and P3. [[task:#30]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/30 "Goal 2 action gameplay specification")
+
+The Goal 3 specification, [`docs/specs/replayable-run-structure.md`](../docs/specs/replayable-run-structure.md), defines the three-Act route graph, the node and reward types with run-local tracking, and the playtest study. It serves Objectives 3.1 to 3.3 and addresses problem P2. [[task:#31]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/31 "Goal 3 specification")
+
+#### Goal 1: flexible character progression
+ 
+Objective 1.1 defines the starting classes/profiles for the three starting classes with each class having a distinct starting attribute and resource profiles and one class-specifice traversal or utility capablility each and allows for every class and use any type of weapon .[[story:#32]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/32 "Objective 1.1 - Classes") [[task:#60]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/60 "Starting playable class diagram")
+ 
+Objective 1.2 will ass the five primary attributes which are Vigor, Strength, Dexterity, Mind, and Constitution. While have three main resources that the charcter will have to spend to used abilitys which are Health, Stamina, and Mana. It will also run local leveling that awards three Attribute points per level, and a respec process that returns and allows reassignment of invested attribute points.[[story:#33]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/33 "Objective 1.2 - Attributes, resources, and respec")
+ 
+Objective 1.3 is weapon progression system that supports one active weapon at a time, with weapon replacements options during a run. Each weapon will have a S/A/B/C/D/E attribute scaling, and weapon family mastery retained across same-family weapon replacements, and each weapon will have ramdomized affixes for the weapon and up to three equipped active weapon skills[[story:#34]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/34 "Objective 1.3 - Weapons, Mastery, affixes, and skills")
+ 
+Objective 1.4 implemented a shared boon, effect and status system that can modify attacks, resources, and status effects. Show how the boons and effects can modify attacks and can also modify resources while also showing that status effects can be applied and resolved through a shared system. and show four distinct build interactions, effect source information can be tracked and proc depth is tracked to prevent uncontrolled recursive triggers[[story:#35]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/35 "Objective 1.4 - Boons, status, and build interactions")
+
+#### Goal 2: action gameplay
+ 
+Objective 2.1 is movement and traversal and it tasked with creating horizontal movement, jumping, gravity, ground detection, and class traversal utilities and is considered done when a tester can complete a room from entrance to exit[[story:#36]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/36 "Objective 2.1 - Movement and traversal")
+ 
+Objective 2.2 is the shared combat pipeline with each attack checking cooldowns, spending resources, appling scaled samagge, and then hits and this is donw when a player can defeat a target with at least one basic attack and one active ability with damage scaling and resource cost working for both[[story:#37]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/37 "Objective 2.2 - Combat, damage, and abilities")
+ 
+Objective 2.3 builds enemies and encounters on that pipeline it should have three enemy encounters configurations and the enemies should engage the player, attack thought the shared combat pipeline, take damage and then die, after the encounter completes it will trigger a reward[[story:#38]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/38 "Objective 2.3 - Enemies and encounters")
+
+#### Goal 3: replayable run structure
+ 
+Objective 3.1 is the branching three-Act route graph with at least two choices in each Act, where each selected node loads a handcrafted room. and profession moves forward without fast-travel backtracking[[story:#39]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/39 "Objective 3.1 - Branching three-Act map and handcrafted rooms")
+ 
+Objective 3.2 provides at least four node or reward types and run-local tracking of Gold, XP and Attribute Points, with completed nodes granting rewards that can affect later build or route decisions.[[story:#40]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/40 "Objective 3.2 - Node, reward, and run progression")
+ 
+Objective 3.3 is the playtest study. Brady prepares the procedure, the evidence sheet, and the analysis plan first, then runs at least five sessions once movement, combat, progression, encounters, rewards, and routing work together. [[story:#41]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/41 "Objective 3.3 - Playtest build variety and decision-making") [[task:#48]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/48 "Prepare the Objective 3.3 playtest procedure, evidence sheet, and analysis plan")
 
 ### Planned activities — the work items
 
@@ -208,6 +291,7 @@ The table includes planned and completed work for Sprints 1–3. **Closed / comp
 | Sprint 3 | [#39](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/39) | Objective 3.1 — Build three-Act branching routes, at least two route choices per Act, and handcrafted-room progression | Kim | **Open / planned** |
 | Sprint 3 | [#40](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/40) | Objective 3.2 — Implement at least four node/reward types and track Gold, XP, Attribute Points, and Mastery | Rebekah | **Open / planned** |
 | Sprint 3 | [#41](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/41) | Objective 3.3 — Conduct at least five playtest sessions and analyze build variety and changed decisions | Brady | **Open / planned** |
+| Sprint 4 | [#87](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/87) | Revise and expand on section 4 of the proposal | Max | **Open / planned** |
 
 Goals 1 and 2 group the Sprint 2 work, and Goal 3 groups the Sprint 3 work. Their epics are defined in §2 and are not additional tasks or additional story points. Objective rows summarize the activities needed to deliver those objectives; their acceptance criteria remain in §2 and the linked issues. Starting-playstyle requirements still need alignment with the approved weapon-and-element direction.
 
@@ -243,29 +327,77 @@ the system actually get built next semester?"〉
 
 ## 7. AI Usage
 
+### Overall Summary
+
+The team used three AI tools during the project: Codex, ChatGPT, and Claude. AI tools assisted mainly with the prototype code generation and scaffolding. A small portion of AI assistance is contributed to verification, documentation drafting, diagram drafting, and pull request descriptions. Pull requests that did not involve AI usage are not listed in this section. Based on each contributor's disclosure, it is estimated that approximately one-third of the Unity prototype code, proposal, design, and diagrams were AI assisted. The AI assisted share was approximated based on the scope of usage reported by the contributor and the number of pull requests that reported AI usage. Across all pull requests, a team member reviewed the AI assisted documents and verified it before merging.
+
 ### UI prototype — task #79
 
-Codex assisted with documentation and verification tooling. The menu and arena
-implementation was collaborative: I provided design direction and reviewed the
-result, and Codex assisted with implementation code.
+Codex assisted with documentation and verification tooling. The menu and arena implementation was collaborative: I provided design direction and reviewed the result, and Codex assisted with implementation code.
 
-Automated Editor verification and a Windows build are recorded in the
-[menu verification report](../docs/testing/ui-menu-flow.md). Human gameplay
-acceptance and teammate review remain pending. This task-specific disclosure
-does not supply the team's outstanding project-wide assistance estimates.
+Automated Editor verification and a Windows build are recorded in the [menu verification report](../docs/testing/ui-menu-flow.md). Human gameplay acceptance and teammate review remain pending. This task-specific disclosure does not supply the team's outstanding project-wide assistance estimates.
 
-> Per the course AI policy (see the syllabus, Use of AI Tools), disclose the
-> AI tools used in preparing this proposal and the prototype: which tools,
-> for what tasks (e.g., code generation, test writing, debugging,
-> diagramming), and approximately what fraction of each artifact was
-> AI-assisted.
->
-> Reminder: the prose of this proposal must be your own writing. You remain
-> fully responsible for the correctness of all AI-assisted work, including
-> the prototype code.
+### Proposal §4 menu write-up — task #86
 
-〈Your disclosure. Naming the tool is not disclosure — name what it drafted,
-what fraction of each artifact was AI-assisted, and how you verified it.〉
+ChatGPT was used only to prepare the pull request description. The §4 write-up and Figure 3 were written without AI assistance.
+
+### Shared movement and traversal room — task #36
+
+Codex assisted with the movement code implementation, scene and asset setup, verification tools, and the pull request description. Another teammate reviewed and approved the movement and traversal room behavior. The traversal room verification passed for all weapon and element combinations, tested in Play Mode, and the repository harness reported zero failures.
+
+### Combat pipeline — task #37
+
+Claude helped create the skeleton of several combat files and the initial ability values and the author wrote the remaining implementation. The code was verified by testing damage, resource costs, cooldowns, attribute scaling, behavior when resources are depleted, and enemy defeat in Unity Play Mode. The author also compared the results against Objective 2.2.
+
+### Attributes, resources, and respec — task #33
+
+ChatGPT assisted with editing `AttributeSet`, `PlayerProgression`, Health and resource configuration methods, Objective 1.2 verification script, and test procedures. Manual testing was done for leveling, Attribute Point investment, respec, combat compatibility, and resources.
+
+### Starting classes and class traversal — task #32
+
+ChatGPT assisted in building the class architecture, implementation scaffolding, editor setup utilities, verification code, and UI integration. ChatGPT also assisted with in refactoring class traversal code. The author compiled and ran the project and manually tested all three classes and their abilities in Unity Play Mode.
+
+### Boons, status effects, and build interactions — task #35
+
+Claude drafted the implementation of the effect files. The author debugged the code, added comments, and edited the existing combat files to integrate it. In Unity Play Mode, the author confirmed that baseline damage remained unchanged and that a critical damage boon and a resource cost boon behaved as expected. It was verified that Burn ticked and expired correctly, dodging remained untested, and effect chains stop at proc depth 3 without looping.
+
+### Node rewards and run progression — task #40
+
+Claude assisted in creating draft scripts in `Assets/Scripts/Run/` and debugged compilation errors. The author integrated the code with the existing combat scripts, resolved the remaining compile errors, and built the test room manually in Unity. The author confirmed that the project compiles with zero errors, playtested the room, and confirmed that defeating a dummy enemy grants XP and Gold. It was also verified that the debug panel can be shown, hidden, and used to make choices, and that a door can lead the next node.
+
+### Run, room, and reward flow diagram — task #58
+
+Claude drafted the first version of the flow chart. The author revised it into the final diagram and wrote the accompanying Markdown documentation without AI assistance. The documentation harness reported zero failures and zero warnings. Some features shown in the diagram still require a team decision to be made.
+
+### Proposal sections 3–5 — task #49
+
+Codex assisted with drafting, architecture and system context diagrams, activity table organization, and repository verification. The repository harness reported zero failures warnings, and the issue link, diagram XML, and whitespace checks passed. The proposal, requirements, and activity assignments were checked and approved by another teammate.
+
+### Playtest procedure — task #48
+
+Codex drafted the playtest document text and the related proposal update. All documents were checked by a teamate and approved.
+
+### Problem statements (§1.2) — task #6
+
+Codex produced the first draft of the problem statements and the problem and goal mapping table. The local repository check reported zero failures and three warnings. Final prose was reviewed by the author and peer reviewed before merging.
+
+### Cover page and Introduction (§1)
+
+ChatGPT helped develop an initial outline and draft of the Introduction and gave feedback on its organization and wording. The author reviewed and revised the Introduction, confirmed its alignment with initial Project Rogue design, and verified team and project information. The contributor also compared the section against the course proposal template and ran the repository harness.
+
+### Goal 1 specification
+
+ChatGPT assisted with the first draft and organization of `docs/specs/flexible-character-progression.md`, including requirement writing, tables, acceptance criteria, and open questions. The author compared the specification against the approved Goal 1 objectives in §2, the linked issues #29 and #32–#35, and the repository harness passed.
+
+### UI screens documentation — task #76
+
+Claude helped with the Markdown formatting of `docs/design/ui-screens.md`. The AI disclosure reports no assistance for the UI screen images. The author previewed the document and confirmed that all eleven images render.
+
+### Goals and objectives (§2) — task #28
+
+ChatGPT was used to draft goals and objectives. Final prose was rewritten and verified by the author.
+
+(To be finished after completion of Sprint 4)
 
 ## 8. References
 
