@@ -6,7 +6,7 @@
 **Group 18 — ProStrats (Procrastination Strategies)** · Sponsor: independent  
 Authors: Monroe, Austin (austin2578), Truong, Brady (Ztaco10), Brodersen, Kimberly (Kmbroders), Armenta, Maximiliano (MaxArmenta-04), Bumatay, Rebekah (r1beka)  
 Repository: https://github.com/austin2578/CPSC490-G18-ProStrats  
-Date: 2026-11-29
+Date: 2026-10-11
 
 ---
 
@@ -19,36 +19,39 @@ The prototype is being developed in C# using Unity 6000.3.25f1 with the goal of 
 
 ## 1. Introduction
 
-Roguelite games are built around repeated runs in which the player faces changing challenges, rewards, and opportunities to develop a character. In an action-focused roguelite, these strategic decisions occur alongside real-time combat, movement, and exploration. As a result, both player execution and character-building choices can influence whether a run succeeds. Replayability depends not only on the number of available weapons, upgrades, or routes, but also on whether those options create decisions that remain meaningful over repeated attempts.
+Roguelite games are built around repeated runs where the player faces changing challenges, rewards, and opportunities to develop a character. In an action-focused roguelite, these decisions happen alongside real-time combat, movement, and exploration, so both player skill and character-building choices can influence whether a run succeeds. Replayability is an important part of this type of game because each attempt should give the player a reason to make different choices instead of simply repeating the same sequence. Weapons, upgrades, routes, and temporary abilities can all contribute to this variety, but having many options does not automatically mean that those options create meaningful decisions.
 
-One problem Project Rogue addresses is build lock-in. A starting class can provide useful identity, but if class choice permanently determines which weapons or abilities remain effective, later rewards may appear optional while only a narrow subset is actually viable. A similar problem occurs when weapon progression is reduced to choosing the item with the larger damage number. In both cases, the player has nominal variety without much reason to reconsider the direction of the build.
+One problem Project Rogue addresses is that character progression can become restrictive when a starting class strongly determines which equipment or abilities remain useful for the rest of a run. A player may technically have several choices available while still being encouraged to follow a narrow build because changing direction would make earlier investments ineffective. Weapon progression can become similarly predictable when a new weapon is mainly judged by whether its damage number is larger than the current weapon. These systems can reduce the value of experimentation and make later runs feel similar even when different rewards appear.
 
-Project Rogue therefore treats starting class as an initial bias rather than a permanent restriction. Knight, Mage, and Thief begin with different attribute and resource profiles and distinct traversal utilities, but every class can use every supported weapon family. During a run, attributes, respec opportunities, weapon-family Mastery, randomized affixes, active skills, boons, and rewards can change which options are valuable. Replacing a weapon can therefore become a strategic choice that may encourage the player to redistribute attributes or pursue different future rewards instead of functioning only as a direct numerical upgrade.
+Level structure creates a separate problem for a replayable action game. Fully randomized environments can provide variety, but too much randomness can reduce the quality of deliberate platforming, combat spaces, and encounter pacing. Fully authored levels can provide carefully designed encounters, but repeated play can make the same route increasingly predictable. Project Rogue therefore proposes separating the organization of a run from the physical design of its rooms. A run can change through branching routes, encounter types, rewards, and connections while the individual combat, traversal, puzzle, and event spaces remain handcrafted.
 
-Level structure creates a separate design problem. Fully randomized terrain can increase variety, but excessive randomness can reduce the quality of deliberate platforming, combat spaces, and encounter pacing. Fully authored levels preserve deliberate design but can become predictable across repeated runs. Project Rogue addresses this tradeoff by separating run structure from room construction: the route graph, encounter sequence, and rewards can vary while individual combat, traversal, puzzle, or event rooms remain handcrafted.
+Project Rogue is a 2D action roguelite platformer designed around flexible character building, weapon-driven combat, and branching runs. Starting classes establish a player's initial direction without permanently restricting later weapon choices. During a run, players can develop a build through attributes, boons, weapon-family progression, skills, and randomized weapon properties. The active weapon can also be replaced, allowing a new weapon to create a strategic decision instead of functioning only as a direct upgrade. Changing weapons may encourage the player to reconsider attribute investment, skill choices, or which future rewards and routes are most useful.
 
-The project combines these ideas into a 2D action roguelite platformer centered on flexible character building, weapon-driven combat, and branching progression. The contribution of Project Rogue is not any single mechanic in isolation. Instead, the project investigates whether class identity, replaceable weapons, run-local progression, rewards, and route selection can interact without becoming too restrictive or too difficult to understand. The prototype and later playtests are intended to provide evidence about that question rather than assume the design is successful in advance.
+The project is not based on the claim that any one of these mechanics is completely new. Classes, randomized rewards, branching routes, persistent progression, and weapon upgrades already appear throughout related games. The intended difference is how Project Rogue combines these systems so that choices in one part of a run can affect later decisions. A weapon can influence which attributes are valuable, upgrades can change how later rewards are evaluated, and route selection can determine which opportunities become available. The project will develop and test a playable prototype to determine whether these interacting systems can remain understandable while still giving players enough flexibility to create different builds and adapt during repeated runs.
 
 ### 1.1 Related Work
+Action roguelites, roguelike deckbuilders, and action RPGs provide relevant precedents for Project Rogue through their approaches to combat and character development. The central design question is how combat, equipment, character identity, and route selection can produce meaningful decisions within a run. This survey compares Dead Cells, Hades, Salt and Sanctuary, and Slay the Spire along those dimensions.
+The comparison uses developer descriptions rather than a controlled gameplay study; the strengths and limitations below are design interpretations relative to this project's goals, not measured judgments of game quality.
+Dead Cells is the closest reference for the proposed moment-to-moment gameplay. Motion Twin describes it as a 2D action-platformer with pattern-based enemies, distinctive weapons and spells, nonlinear paths, and hidden passages [1]. These features connect combat execution with exploration: selecting a route changes the spaces and challenges the player encounters, while movement and enemy recognition determine whether the player survives.
+This is a useful precedent for Project Rogue's combat rooms, traversal challenges, and secrets. However, the described approach does not by itself establish the proposed relationship between freely chosen attributes and persistent investments within a run's weapon-family skill trees. Project Rogue intends to make that relationship explicit, so replacing a weapon involves considering its moveset, scaling, and compatibility with previous investments rather than evaluating damage alone.
+Hades provides a complementary reference for character builds. Supergiant Games describes weapons and selectable Olympian boons as sources of build variety, alongside permanent improvements available through the Mirror of Night [2]. Its relevance is the interaction between action combat and choices that modify the player's abilities. Project Rogue similarly proposes boons that affect attacks, statuses, and resources.
+Its intended emphasis is on changing build direction during a run through weapon replacement, attribute redistribution, and weapon-family Mastery. This comparison does not imply that Hades lacks build depth; it identifies the additional progression structure that Project Rogue proposes to investigate. Supporting more opportunities to reconsider a build also creates a cost: the player must understand more dependencies before judging whether a new item is useful.
+Salt and Sanctuary provides a relevant example of combining 2D action combat with RPG character customization. Ska Studios describes a system of discoverable, craftable, and upgradeable equipment within an interconnected world containing platforming challenges, secrets, and hidden shortcuts [3]. These features make it a useful reference for Project Rogue's relationship between equipment choices, combat, and room exploration.
+The principal distinction is progression structure: Salt and Sanctuary emphasizes exploration of a connected world, whereas Project Rogue proposes branching routes through handcrafted encounters across three Acts. Project Rogue also intends to make weapon replacement a recurring strategic decision through run-local attributes, weapon-family Mastery, and respec opportunities.
+This combination would require careful balancing so that changing weapons remains viable without making earlier investments feel meaningless.
+Slay the Spire is relevant to strategic planning even though it centers on card combat rather than action-platforming. Mega Crit describes a changing layout, choices between safer and riskier paths, and interactions between cards and relics [4]. These systems make adaptation part of progression: the value of a reward depends on how it works with the current deck, while a route affects which opportunities become available.
+Project Rogue applies a similar relationship to weapons, boons, and encounter selection. Its proposed branching map would lead to physical doors and handcrafted rooms, where players must execute the chosen strategy through movement and combat. Translating planning into real-time play adds a challenge absent from a purely card-based comparison: build information must remain understandable without disrupting the pace of combat.
 
-Action roguelites, action RPGs, and roguelike deckbuilders provide useful precedents for Project Rogue because they connect repeated runs or long-term progression with equipment, build choices, and route selection. The comparison below focuses on the design dimensions most relevant to this project rather than attempting to rank the quality of the referenced games.
+| Existing approach | What it does | Pros relative to project goals | Cons or tradeoffs relative to project goals | Why Project Rogue differs |
+|---|---|---|---|---|
+| Dead Cells [1] | Combines 2D combat, distinctive equipment, nonlinear routes, and secrets. | Closely matches the desired connection between movement, combat, and exploration. | Does not serve as a direct specification for the proposed attribute and weapon-family Mastery relationship. | Proposes one active weapon with run-local family skill investments and attribute-based build changes. |
+| Hades [2] | Combines action combat, weapons, boon choices, and permanent upgrades. | Shows how ability modifiers can support varied combat builds across repeated attempts. | Adopting boon choices alone would leave the project's respec and Mastery systems undefined. | Proposes coordinated changes to weapons, attributes, and family skill trees during a run. |
+| Salt and Sanctuary [3] | Combines 2D action combat with customizable equipment, crafting, upgrades, and an interconnected world. | Connects character customization with combat, platforming, secrets, and exploration. | Its interconnected campaign structure provides a different progression model from the proposed branching, run-based encounters. | Project Rogue proposes run-local attributes and weapon-family Mastery, with replaceable weapons and branching routes through handcrafted rooms. |
+| Slay the Spire [4] | Combines changing routes with card selection and relic interactions. | Links reward evaluation and risk management to the current build. | Card-based combat does not directly address movement, timing, or action readability. | Couples branching route decisions with handcrafted action, puzzle, and traversal rooms. |
 
-*Dead Cells* is the closest reference for the proposed moment-to-moment gameplay. Motion Twin describes it as a 2D action-platformer with pattern-based enemies, distinctive weapons and spells, nonlinear paths, and hidden passages [1]. These features connect combat execution with exploration: route selection changes the spaces and challenges encountered, while movement and enemy recognition determine whether the player survives. This makes *Dead Cells* a useful precedent for Project Rogue's combat rooms, traversal challenges, and route structure. Project Rogue differs by explicitly pairing replaceable weapons with freely assignable run-local attributes and weapon-family Mastery so that a weapon change can affect multiple progression decisions instead of only the equipped moveset.
-
-*Hades* provides a complementary reference for character builds. Supergiant Games describes weapons and selectable Olympian boons as sources of build variety, alongside permanent improvements available through the Mirror of Night [2]. Its relevance to Project Rogue is the interaction between real-time combat and temporary choices that modify the player's attacks and abilities. Project Rogue similarly uses boons and effects that can modify attacks, resources, and status behavior. Its intended distinction is the additional emphasis on changing build direction during a run through weapon replacement, attribute redistribution, and weapon-family Mastery.
-
-*Salt and Sanctuary* provides a useful example of combining 2D action combat with RPG-style character customization. Ska Studios describes discoverable, craftable, and upgradeable equipment within an interconnected world containing platforming challenges, secrets, and hidden shortcuts [3]. These features make it relevant to Project Rogue's relationship between equipment decisions, combat, and exploration. The main structural difference is that *Salt and Sanctuary* uses an interconnected campaign world, whereas Project Rogue proposes run-based progression through a branching sequence of handcrafted rooms.
-
-*Slay the Spire* is relevant to strategic planning even though its combat is card-based rather than action-platforming. Mega Crit describes a changing map, choices between safer and riskier paths, and interactions between cards and relics [4]. These systems make adaptation part of progression: the value of a reward depends on the current deck, while a route affects which future opportunities become available. Project Rogue applies a similar principle to weapons, boons, rewards, and encounter selection, but asks the player to execute the resulting strategy through real-time movement and combat.
-
-| Existing approach | Relevant strengths | Tradeoff relative to Project Rogue | Project Rogue emphasis |
-|---|---|---|---|
-| *Dead Cells* [1] | 2D action combat, distinctive equipment, nonlinear routes, exploration | Does not directly specify Project Rogue's attribute/Mastery relationship | Replaceable active weapons combined with run-local attributes and family Mastery |
-| *Hades* [2] | Action combat with temporary boon-driven build variation | Boon choice alone does not define Project Rogue's respec and Mastery structure | Coordinated changes to weapons, attributes, boons, and family progression |
-| *Salt and Sanctuary* [3] | Equipment customization, combat, platforming, and exploration | Uses an interconnected campaign rather than a branching run graph | Run-local progression through replaceable weapons and handcrafted rooms |
-| *Slay the Spire* [4] | Route choice, reward evaluation, and build-dependent decisions | Card combat does not test movement or action readability | Strategic route/reward decisions executed through real-time action gameplay |
-
-Together, these works show that equipment variety, temporary build modifiers, progression systems, and route choice are established design approaches. Project Rogue investigates their combination. For example, a useful Wand drop could encourage a Knight to reconsider attributes and seek a respec opportunity, causing a combat reward to influence the next build and route decision. Whether players understand and value these interactions remains a question for prototyping and playtesting.
+Together, these works establish that equipment variety, temporary build modifiers, persistent progression, and strategic routing are existing approaches rather than new inventions. Project Rogue's proposed contribution is their particular combination: flexible starting classes, a replaceable active weapon, separate attribute and Mastery investments, and a branching route through authored encounters.
+For example, a useful Staff drop could encourage a Knight to reconsider attributes and seek a respec service, making a combat reward influence the next route choice. The value of this combination remains a hypothesis. Prototyping and playtesting should determine whether players can understand these interactions, recognize viable build changes, and find those decisions worthwhile.
+The gameplay design brief supplies this intended direction; it does not establish that the proposed systems have already been implemented or validated.
 
 ### 1.2 Problem Statements
 
@@ -56,9 +59,15 @@ P1. Build variety in roguelites can collapse when class choice locks players int
 P2. Fully random level generation tends to lose the quality of designed encounters, while fully authored levels lose variety; a run needs structured randomness that preserves both.  
 P3. Weapon progression that relies on a single mechanism becomes predictable, so progression needs several interacting layers that remain understandable and balanceable.
 
+**Every problem here must connect to the goals and objectives in §2, and
+every goal in §2 must trace back to a problem here.** A goal with no problem
+behind it is scope you invented; a problem with no goal is a problem you are
+not actually solving. Check both directions before you submit — this mapping
+is what the final project report is graded against.
+
 | Problem | Addressed by |
 |---|---|
-| P1 Build variety and class lock-in | Goal 1 - Flexible character progression [[epic:#29]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/29); Goal 2 - Action gameplay [[epic:#30]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/30) |
+| P1 Build Variety and class lock-in | Goal 1 - Flexible character progression [[epic:#29]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/29); Goal 2 - Action gameplay [[epic:#30]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/30) |
 | P2 Structured randomness versus authored quality | Goal 3 - Replayable run structure [[epic:#31]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/31) |
 | P3 Predictable weapon progression | Goal 1 - Flexible character progression [[epic:#29]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/29); Goal 2 - Action gameplay [[epic:#30]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/30) |
 
@@ -92,213 +101,294 @@ Objective 3.3: Playtest build variety/decision-making - Conduct at least five pl
 
 ## 3. Proposed Approaches
 
-Project Rogue uses starting classes to establish identity without making class choice a permanent equipment restriction. Knight, Mage, and Thief begin with different attribute and Health/Stamina/Mana profiles and each has a distinct traversal utility. The player can nevertheless equip any supported weapon family. This design was selected over hard class-weapon restrictions because the project specifically aims to test whether players can redirect a build when a useful weapon, reward, or route opportunity appears later in a run.
+Project Rogue will investigate build variety by allowing players to begin with a weapon and an element, then adapt their build as rewards and route choices become available. Weapons supply active combat and utility abilities, while elements supply passive effects. Attributes, weapon-family Mastery, affixes, and boons will provide further ways to develop the build during a run. This approach addresses class lock-in by making starting choices a foundation for experimentation. Exact effects, ability values, and balance formulas will be refined through testing. The earlier class-based wording in §2 still requires team alignment with the approved weapon-and-element direction.
 
-Character development is divided into interacting but separable systems. The five primary attributes—Vigor, Strength, Dexterity, Mind, and Constitution—provide one progression layer. Weapons provide another through S/A/B/C/D/E attribute scaling, randomized affixes, up to three active weapon skills, and weapon-family Mastery that persists when the player replaces a weapon with another weapon from the same family. Boons, effects, and statuses provide temporary build modifiers that can alter attacks, resources, or status behavior. Separating these systems allows a starting class to influence the opening of a run while leaving room for later adaptation.
+To combine replayability with deliberate encounter design, the project will use branching routes across three Acts connected to handcrafted rooms. Fully procedural terrain could provide more layouts, but would make platforming quality and encounter pacing harder to control. A single fixed route would preserve authored encounters but offer fewer routing decisions. A changing route structure with authored rooms allows the team to investigate both strategic choices and moment-to-moment play. Mandatory traversal paths will remain accessible to supported starting combinations; optional paths can reward weapon utility and exploration.
 
-To combine replayability with deliberate encounter design, Project Rogue uses a branching run structure connected to handcrafted rooms. Fully procedural terrain could provide more layouts, but it would make platforming quality and encounter pacing harder to control. A completely fixed level sequence would preserve authored spaces but provide fewer strategic route decisions. The selected approach therefore varies the route graph, node selection, encounters, and rewards while preserving individually designed rooms. The long-term structure is divided into three Acts with at least two route choices per Act and forward progression rather than unrestricted fast travel.
+Combat, resources, and build effects will use shared rules so weapons and encounters can interact consistently. The existing combat pipeline provides a foundation for applying ability costs, cooldowns, scaling, and damage. Planned progression and effect systems will extend it, including effect-source and proc-depth tracking to prevent uncontrolled recursive triggers. Shared rules should make interactions easier to verify than separate formulas for each weapon. The implementation environment and proposed system boundaries are described in §4.
 
-Movement and combat use shared systems so that class utilities, weapons, enemies, and rewards can interact consistently. Movement provides horizontal control, jumping, gravity, ground detection, and class-specific traversal. The combat pipeline checks cooldowns and resource costs before applying scaled damage through shared resolution logic. Enemies use the same combat assumptions so that encounter behavior can be verified independently of individual content. Boon and status processing tracks effect sources and proc depth so that interactions can be extended without allowing uncontrolled recursive trigger loops.
-
-Development follows an incremental integration strategy. Individual systems are first implemented and verified in isolation, then connected in playable scenes and the menu-enabled prototype. This reduces the risk of debugging several new systems simultaneously and creates repeatable evidence for each objective. The current prototype already integrates starting classes, attributes/resources, weapons, movement, combat, boons/effects, run-local rewards, handcrafted room work, and menu flow; the complete three-Act route structure and full encounter set remain unfinished.
-
-Evaluation will combine repeatable technical checks with human playtesting. At least five playtest sessions will record starting class, weapon choices and replacements, route choices, major build decisions, and changes made in response to rewards or route opportunities. The team will compare these records to determine whether testers create distinct builds and whether the systems encourage adaptation. Because the study is small, its conclusions will be limited to the tested prototype rather than treated as proof of long-term balance or replayability.
+Development will proceed through small, testable increments: establish movement and combat, integrate progression and enemy encounters, then connect rooms, rewards, and routing. Individual mechanics will be checked before evaluating the combined gameplay loop. Once the necessary systems are available, at least five playtest sessions will record starting weapon and element, rewards, build changes, route choices, and the player's reasons. These observations will support conclusions about clarity and decision-making within the tested prototype; a small study will not establish long-term balance or replayability.
 
 ## 4. Required Environment, Resources, and Planned Activities
 
 ### Development environment and resources
 
-Project Rogue is implemented in C# with Unity 6000.3.25f1. The shared project is stored in `prototype/ProjectRogue/` and uses Unity's Universal 2D foundation, Universal Render Pipeline, Input System, and 2D physics. Scenes, scripts, prefabs, project settings, and Unity `.meta` files are versioned in Git, while generated caches such as `Library` and `Temp` are excluded. The target deliverable is a downloadable Windows game.
+Project Rogue uses C# and Unity 6000.3.25f1. The shared project, `prototype/ProjectRogue/`, uses the Universal 2D foundation, Universal Render Pipeline, Unity Input System, and 2D physics. Scenes, prefabs, scripts, project settings, and `.meta` files are versioned together; generated caches such as `Library` and `Temp` are excluded. The target deliverable is a downloadable Windows game. Developers need a computer able to run the selected Editor, a C# editor, Git, and a Windows environment for standalone-build testing. Minimum player hardware requirements will be established through build testing. Keyboard input exists in the prototype; final bindings, controller support, and archive-versus-installer packaging remain team decisions.
 
-Development requires computers capable of running the selected Unity Editor, a C# editor, Git, and a Windows environment for standalone-build testing. The team also needs skills in C# scripting, 2D collision and physics, input handling, scene and prefab composition, UI development, balancing, test design, and technical documentation. Content resources include sprites, room layouts, animation, audio, and UI assets. Placeholder content may be used during prototyping, with licensing and attribution retained for any third-party assets distributed with the project. The current design does not require a server or DBMS.
+The team needs skills in C# scripting, 2D collision and physics, input handling, scene and prefab composition, interface design, balancing, and test documentation. Content resources include sprites, room layouts, animation, and audio. Placeholder content may support early development, with licensing and credits retained for distributed assets. The current foundation does not demonstrate a need for a server or DBMS; any later service or storage requirement must follow an approved feature.
 
-GitHub hosts the source repository, issues, pull requests, and sprint planning. The [development plan](../docs/development-plan.md) records team responsibilities, and the [Git workflow](../docs/git-workflow.md) defines feature work into `develop` and reviewed releases into `main`. Pull requests identify the linked issue, verification evidence, and AI assistance and are reviewed by a teammate other than the author. The repository harness checks documentation and repository consistency. Because the current CI does not compile or playtest Unity, Editor verification and Windows build testing are recorded separately.
+GitHub hosts the source, issues, pull requests, and Sprint Board. The [development plan](../docs/development-plan.md) records team responsibilities, and the [Git workflow](../docs/git-workflow.md) defines feature work into `develop` and reviewed releases into `main`. Contributions identify their issue, verification evidence, and AI assistance, receive non-author review, and pass applicable checks. The repository harness checks repository and documentation consistency. Current CI detects Node/Python prototype projects; it does not compile or playtest Unity. Editor checks and Windows build tests therefore require separate evidence.
 
 ### Proposed system structure
 
-Figure 1 summarizes the gameplay responsibilities in the current Project Rogue design. Movement and combat form the real-time gameplay foundation. Starting classes, attributes, weapons, Mastery, boons, and rewards determine the player's current build. Enemy encounters and handcrafted rooms consume those systems, while route and reward decisions feed back into later progression. Some connections are already represented in the prototype, while the complete three-Act run remains future integration work.
+Figure 1 summarizes the intended gameplay responsibilities. Movement and combat have separate prototype foundations. Progression, effects, encounters, and routing require further implementation or integration. These are conceptual responsibilities, not a finalized class hierarchy or evidence that the full run already works.
 
-![Proposed gameplay architecture with existing foundations and planned integrations](../docs/design/diagrams/gameplay-architecture.png)
+![Proposed gameplay architecture with existing foundations and planned integrations](../docs/design/diagrams/gameplay-architecture.svg)
 
-*Figure 1 — Proposed gameplay architecture. Dashed elements identify planned systems or integrations.*
+*Figure 1 — Proposed gameplay architecture. Dashed boxes identify planned systems or integrations.*
 
-Figure 2 places the intended Windows game in context. The player supplies input and receives audiovisual feedback from a local application. The team produces builds and content through the repository and uses recorded playtest observations to guide revisions. GitHub supports development and review; gameplay itself does not require a live GitHub connection.
+Figure 2 shows the intended Windows game in context. Players interact with the local application, developers supply tested builds and content, and playtest observations return to the team's evaluation process. GitHub supports development; gameplay is not shown depending on a live GitHub connection.
 
-![System context for the Windows game, player, build process, and playtest feedback](../docs/design/diagrams/system-context.png)
+![System context for the Windows game, player, build process, and playtest feedback](../docs/design/diagrams/system-context.svg)
 
 *Figure 2 — Intended system context for the downloadable Windows game and its evaluation.*
 
-The [system overview](../docs/design/system-overview.md) contains the editable diagram sources, exported views, supporting evidence, and known limitations. Detailed save-file design, controller support, final packaging, final balance values, and some later integration interfaces remain open design work.
+The [system overview](../docs/design/system-overview.md) contains editable diagram sources, exported views, evidence, and limitations. Save-file format, detailed progression interfaces, and final effect formulas remain design work.
 
-### Current prototype and menu flow
+### Prototype menu implementation
 
-The current prototype provides a title screen, playable arena, pause flow, settings/controls view, quit confirmation, death screen, and room-completion screen. From the title screen, selecting **Start game** loads a playable arena. The player can move, jump, use the selected class traversal utility, perform a basic attack, and use an active ability while fighting prototype enemies. Escape pauses the game. Death or room completion opens a result screen from which the player can retry or return to the title screen. [[task:#79]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/79)
 
-A persistent menu controller manages the title, pause, settings/controls, quit-confirmation, death, and completion panels. Pausing sets Unity's time scale to zero and blocks gameplay input so enemy movement, projectiles, regeneration, and player actions do not continue behind the menu. Retrying reloads the arena to begin a fresh attempt rather than preserving actors, resources, or cooldowns from the previous run.
 
-The [prototype guide](../prototype/README.md) documents scenes, controls, and repeatable verification. The [menu verification report](../docs/testing/ui-menu-flow.md) records the tested menu flow and its limitations. The team ran 36 menu-flow checks in the Unity Editor, and the Windows x64 build launched successfully. Hands-on verification of all standalone menu interactions remains separate from the automated Editor checks. [[task:#79]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/79) [[task:#86]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/86)
+From the title screen, the player selects Start game to enter a single playable arena. The room gives the player a chance to move, jump, dash, and use the prototype’s combat abilities against three enemies. During the encounter, the player can press Escape to pause. From the pause menu, they can open Settings or resume the same attempt. If the player dies, the game opens a results screen. Defeating all three enemies and reaching the green exit opens the room completion screen. From either screen, the player can start a fresh attempt or return to the title screen.
+
+A persistent menu controller owns the title, pause, settings/controls, quit confirmation and death/completion panels. The arena combines the shared movement and combat foundations with temporary enemies and an exit; this is a single-room demonstration rather than the planned three-Act run. Settings returns to its opening menu, and retry reloads the arena to discard the previous player, enemies, resources and cooldowns. The screen layout follows the UI mockups, while starting selection and inventory remain separate implementation work. [[task:#79]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/79)
+
+When the player pauses, Unity’s time scale is set to zero and gameplay input is blocked. Enemy movement, projectiles, and mana regeneration stop until the player resumes. The same encounter then continues. Any gameplay key held during the transition must be released before it can trigger another action, so holding the attack key while closing the menu does not immediately fire an attack.
+
+The [prototype guide](../prototype/README.md) documents scenes, controls and repeatable verification, and the [menu verification report](../docs/testing/ui-menu-flow.md) records the tested flow and its limits. The UI uses the bundled Jersey 10 pixel-style font with its open-font license. Master volume is functional and persistent; separate music and effects mixing is unavailable in this slice. [[task:#79]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/79)
+
+The team ran 36 menu-flow checks in the Unity Editor, and all passed. The checks covered keyboard navigation on the title screen, arena loading, pausing and resuming during combat, and retrying after death or room completion. The retry checks confirmed that the arena reloaded with fresh actors and no duplicates. The Windows x64 build also launched successfully. Menu interaction and the Quit button in the standalone build still need a hands-on check.
+
+[[task:#86]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/86)
 
 ![Project Rogue title screen with Start game, Settings, and Quit](../docs/testing/ui-menu-title.png)
 
-*Figure 3 — Title screen for the current single-arena prototype. Start game loads the playable arena.*
+*Figure 3 - Title screen for the single-arena prototype. Start game loads the playable arena directly.*
+### Design
+
+> Task: #49 · Epics: #29, #30, #31 · Stories: #32–#41
+
+Status: proposal draft for team review. These diagrams summarize responsibilities; they do not finalize APIs or certify an integrated game.
+
+#### Gameplay architecture
+
+Movement and combat have prototype foundations in merged PRs #44 and #45. The remaining boxes represent proposed systems or integrations drawn from the gameplay brief and proposal objectives. Arrows show intended information flow, not existing method calls. Dashed boxes identify planned work; solid boxes identify prototype foundations.
+
+```mermaid
+flowchart TB
+    I[Input] --> A[Movement and combat actions]
+    A --> C[Shared combat and resources]
+    P[Build progression and effects - planned] --> C
+    C --> E[Enemy encounters and completion - planned]
+    E --> R[Rewards and branching routes - planned]
+    R --> P
+    R --> H[Handcrafted rooms and transitions - integration planned]
+    H --> A
+    style P stroke-dasharray: 6 4
+    style E stroke-dasharray: 6 4
+    style R stroke-dasharray: 6 4
+    style H stroke-dasharray: 6 4
+```
+
+### System context
+
+The intended delivery is a local Windows game. The player supplies input and receives audiovisual feedback. The team builds and distributes the application and its content. Playtest observations inform revisions; no automatic telemetry service is implied. GitHub supports source review and artifact handling, rather than gameplay execution.
+
+```mermaid
+flowchart LR
+    D[Team source and build process] -->|Windows build and content| G[Local Windows game]
+    P[Player] -->|Input| G
+    G -->|Audiovisual feedback| P
+    P -->|Recorded choices and explanations| T[Team playtest analysis]
+    T -->|Findings for revisions| D
+```
+
+#### Evidence and boundaries
+
+- `prototype/ProjectRogue/ProjectSettings/ProjectVersion.txt` identifies Unity 6000.3.25f1.
+- `prototype/ProjectRogue/Packages/manifest.json` lists the Input System and Universal Render Pipeline.
+- `PlayerCombat`, `ResourcePool`, and `CombatResolver` establish the combat foundation; they do not constitute the full progression and encounter loop.
+- [Movement PR #44](https://github.com/austin2578/CPSC490-G18-ProStrats/pull/44) records traversal demonstrations. [Combat PR #45](https://github.com/austin2578/CPSC490-G18-ProStrats/pull/45) records separate combat demonstrations and limitations.
+- The earlier design brief's fixed-class descriptions are superseded for this draft by the approved weapon-and-element direction. The proposal's earlier sections and issue criteria still require team reconciliation.
+- Save-file format, detailed module APIs, controller support, final packaging, performance requirements, and balance formulas remain undecided.
+
+The Mermaid blocks above are editable diagram sources. The accompanying SVG files are exported views used by proposal §4. Update both representations together when the reviewed design changes.
 
 ### Specification and design document index
 
-The project separates measurable requirements from implementation details. The Goal 1 specification, [`docs/specs/goal1-flexible-player-progression.md`](../docs/specs/goal1-flexible-player-progression.md), defines starting classes, attributes/resources, leveling and respec, weapon progression, Mastery, affixes, active skills, boons, effects, and statuses. It serves Objectives 1.1–1.4 and addresses P1 and P3. [[task:#29]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/29)
-
-The Goal 2 specification, [`docs/specs/goal-2-action-gameplay-spec.md`](../docs/specs/goal-2-action-gameplay-spec.md), defines movement and traversal, the shared combat pipeline, and enemy encounter requirements. It serves Objectives 2.1–2.3 and addresses P1 and P3. [[task:#30]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/30)
-
-The Goal 3 specification, [`docs/specs/replayable-run-structure.md`](../docs/specs/replayable-run-structure.md), defines the three-Act route graph, node and reward progression, run-local tracking, and the build-variety playtest study. It serves Objectives 3.1–3.3 and addresses P2. [[task:#31]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/31)
-
-Supporting design and testing documents include the [starting playable class diagram](../docs/design/combat-class-diagram.md), the [playtest protocol](../docs/testing/playtest-protocol.md), the [prototype guide](../prototype/README.md), the [system overview](../docs/design/system-overview.md), and sprint-review records. The playtest protocol defines readiness requirements, consistent instructions, a session-recording format, follow-up questions, and an analysis plan for Objective 3.3. [[task:#48]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/48) [[task:#60]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/60)
-
-### Objective implementation summary
-
-Objective 1.1 defines Knight, Mage, and Thief as the three starting classes. Each class has a distinct starting attribute/resource profile and class-specific traversal capability, while equipment remains unrestricted by class. [[story:#32]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/32)
-
-Objective 1.2 defines Vigor, Strength, Dexterity, Mind, and Constitution together with Health, Stamina, and Mana. Run-local leveling awards three Attribute Points per level, and respec returns invested Attribute Points for reassignment. [[story:#33]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/33)
-
-Objective 1.3 defines one active weapon at a time, replaceable weapons, S/A/B/C/D/E scaling grades, family-based Mastery retained across same-family replacements, randomized affixes, and up to three equipped active weapon skills. [[story:#34]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/34)
-
-Objective 1.4 defines shared boons, effects, and statuses that can modify attacks, resources, and status behavior. The system demonstrates multiple build interactions and tracks source/proc depth to prevent uncontrolled recursive triggers. [[story:#35]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/35)
-
-Objective 2.1 defines horizontal movement, jumping, gravity, ground detection, and class-specific traversal utilities. Completion is demonstrated in a handcrafted traversal room from entrance to exit. [[story:#36]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/36)
-
-Objective 2.2 defines the shared combat pipeline: attacks check cooldowns, spend resources, apply scaling, resolve damage, and hit valid targets. A player can defeat a target with both a basic attack and an active ability. [[story:#37]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/37)
-
-Objective 2.3 expands the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards. [[story:#38]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/38)
-
-Objective 3.1 defines a three-Act branching route graph with at least two route choices per Act. Selected nodes load handcrafted rooms, and completed rooms advance the run without fast-travel backtracking. [[story:#39]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/39)
-
-Objective 3.2 defines at least four node/reward types and run-local tracking for Gold, XP, Attribute Points, and Mastery. Completing nodes grants rewards that can affect later build or route decisions. [[story:#40]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/40)
-
-Objective 3.3 is the build-variety playtest study. At least five sessions will record starting class, weapon choices/replacements, route choices, major build decisions, and adaptations made in response to rewards or route options. [[story:#41]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/41) [[task:#48]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/48)
-
-### Planned activities and Preview status
-
-The table below summarizes the objective-level work at the November 29 Preview. “Completed” means the linked GitHub objective is closed as completed; “Open” means additional acceptance criteria remain.
-
-| Goal | Issue | Planned activity | Preview status |
+| Document | Kind | Covers | Status |
 |---|---|---|---|
-| Goal 1 | [#32](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/32) | Starting classes, distinct profiles, traversal utilities, unrestricted weapon families | **Completed** |
-| Goal 1 | [#33](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/33) | Five attributes, Health/Stamina/Mana, leveling, Attribute Points, respec | **Completed** |
-| Goal 1 | [#34](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/34) | Weapon replacement, scaling grades, Mastery, affixes, active skills | **Completed** |
-| Goal 1 | [#35](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/35) | Boons, effects, statuses, build interactions, controlled proc behavior | **Completed** |
-| Goal 2 | [#36](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/36) | Movement, traversal utilities, handcrafted traversal room | **Completed** |
-| Goal 2 | [#37](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/37) | Shared combat, ability costs, damage scaling, target defeat | **Completed** |
-| Goal 2 | [#38](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/38) | Three enemy encounter configurations with completion and rewards | **Open** |
-| Goal 3 | [#39](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/39) | Three-Act branching routes and handcrafted-room progression | **Open** |
-| Goal 3 | [#40](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/40) | Node/reward types and run-local Gold, XP/AP, and Mastery tracking | **Completed** |
-| Goal 3 | [#41](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/41) | Five-session playtest study and build-variety analysis | **Open — Sprint 4** |
+| [System overview](../docs/design/system-overview.md) | Design draft | Progression, action gameplay, and run structure from §2 | Proposed architecture and context views for team review |
+| [Starting playable class diagram](../docs/design/combat-class-diagram.md) | Design documentation | Planned Knight/Mage/Thief/Archer starting profiles, identity passives, and unrestricted later builds for #29/#32; [[task:#60]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/60) | Local draft for human review; values and passive effects remain open |
+| [Prototype setup and test guide](../prototype/README.md) | Prototype documentation | Unity setup, combat/traversal checks, Windows build steps, and limitations; [[task:#59]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/59) | Local draft for human review |
+| [Development plan](../docs/development-plan.md) | Working agreement | Responsibilities, workflow, and risks | Existing; risk register needs revision |
+| [Sprint 1 review](../docs/sprint-reviews/sprint-1.md) | Progress evidence | Completed increments, limitations, and carry-over | Existing; carry-over details require confirmation |
 
-The remaining CPSC 490 work therefore focuses on completing the open encounter, route, and playtest objectives, integrating those systems with the menu-enabled prototype, and preparing a stable Preview build and documentation baseline for CPSC 491.
+The course example specification and design are reference material, not Project Rogue specifications. Feature specifications must define acceptance checks, dependencies, and scope before dependent implementation. The [playtest protocol](../docs/testing/playtest-protocol.md), tracked by [[task:#48]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/48), defines readiness requirements, consistent tester instructions, a session recording template, follow-up questions, and an analysis plan for Objective 3.3. This document prepares the study; conducting at least five full-study sessions and reporting their results remain part of [[story:#41]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/41).
+
+Each specification and design document is listed here with the objectives it serves, as it is added to `docs/specs/` and `docs/design/`.
+
+The Goal 1 specification, [`docs/specs/flexible-character-progression.md`](../docs/specs/goal1-flexible-player-progression.md), defines the starting profiles, the five attributes and three resources, run-local leveling and respec, weapon progression with scaling grades, Mastery, affixes and skills, and the boon, effect, and status system. It serves Objectives 1.1 to 1.4 and addresses problems P1 and P3. [[task:#29]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/29 "Goal 1 specification")
+
+The Goal 2 specification, [`docs/specs/action-gameplay.md`](../docs/specs/goal-2-action-gameplay-spec.md), defines movement and traversal, the shared combat pipeline, and enemy encounters as testable requirements, with the dependencies between them and the decisions still open. It serves Objectives 2.1 to 2.3 and addresses problems P1 and P3. [[task:#30]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/30 "Goal 2 action gameplay specification")
+
+The Goal 3 specification, [`docs/specs/replayable-run-structure.md`](../docs/specs/replayable-run-structure.md), defines the three-Act route graph, the node and reward types with run-local tracking, and the playtest study. It serves Objectives 3.1 to 3.3 and addresses problem P2. [[task:#31]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/31 "Goal 3 specification")
+
+#### Goal 1: flexible character progression
+ 
+Objective 1.1 defines the starting classes/profiles for the three starting classes with each class having a distinct starting attribute and resource profiles and one class-specifice traversal or utility capablility each and allows for every class and use any type of weapon .[[story:#32]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/32 "Objective 1.1 - Classes") [[task:#60]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/60 "Starting playable class diagram")
+ 
+Objective 1.2 will ass the five primary attributes which are Vigor, Strength, Dexterity, Mind, and Constitution. While have three main resources that the charcter will have to spend to used abilitys which are Health, Stamina, and Mana. It will also run local leveling that awards three Attribute points per level, and a respec process that returns and allows reassignment of invested attribute points.[[story:#33]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/33 "Objective 1.2 - Attributes, resources, and respec")
+ 
+Objective 1.3 is weapon progression system that supports one active weapon at a time, with weapon replacements options during a run. Each weapon will have a S/A/B/C/D/E attribute scaling, and weapon family mastery retained across same-family weapon replacements, and each weapon will have ramdomized affixes for the weapon and up to three equipped active weapon skills[[story:#34]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/34 "Objective 1.3 - Weapons, Mastery, affixes, and skills")
+ 
+Objective 1.4 implemented a shared boon, effect and status system that can modify attacks, resources, and status effects. Show how the boons and effects can modify attacks and can also modify resources while also showing that status effects can be applied and resolved through a shared system. and show four distinct build interactions, effect source information can be tracked and proc depth is tracked to prevent uncontrolled recursive triggers[[story:#35]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/35 "Objective 1.4 - Boons, status, and build interactions")
+
+#### Goal 2: action gameplay
+ 
+Objective 2.1 is movement and traversal and it tasked with creating horizontal movement, jumping, gravity, ground detection, and class traversal utilities and is considered done when a tester can complete a room from entrance to exit[[story:#36]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/36 "Objective 2.1 - Movement and traversal")
+ 
+Objective 2.2 is the shared combat pipeline with each attack checking cooldowns, spending resources, appling scaled samagge, and then hits and this is donw when a player can defeat a target with at least one basic attack and one active ability with damage scaling and resource cost working for both[[story:#37]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/37 "Objective 2.2 - Combat, damage, and abilities")
+ 
+Objective 2.3 builds enemies and encounters on that pipeline it should have three enemy encounters configurations and the enemies should engage the player, attack thought the shared combat pipeline, take damage and then die, after the encounter completes it will trigger a reward[[story:#38]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/38 "Objective 2.3 - Enemies and encounters")
+
+#### Goal 3: replayable run structure
+ 
+Objective 3.1 is the branching three-Act route graph with at least two choices in each Act, where each selected node loads a handcrafted room. and profession moves forward without fast-travel backtracking[[story:#39]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/39 "Objective 3.1 - Branching three-Act map and handcrafted rooms")
+ 
+Objective 3.2 provides at least four node or reward types and run-local tracking of Gold, XP and Attribute Points, with completed nodes granting rewards that can affect later build or route decisions.[[story:#40]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/40 "Objective 3.2 - Node, reward, and run progression")
+ 
+Objective 3.3 is the playtest study. Brady prepares the procedure, the evidence sheet, and the analysis plan first, then runs at least five sessions once movement, combat, progression, encounters, rewards, and routing work together. [[story:#41]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/41 "Objective 3.3 - Playtest build variety and decision-making") [[task:#48]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/48 "Prepare the Objective 3.3 playtest procedure, evidence sheet, and analysis plan")
+
+### Planned activities — the work items
+
+The table includes planned and completed work for Sprints 1–3. **Closed / completed** identifies issues closed as completed in GitHub; **Closed / retired** identifies duplicate tracking that was retired. These labels record issue status rather than a new acceptance decision. Movement and combat are shown in Sprint 1 to preserve the team's reported completion history, although their current GitHub milestones are Sprint 2. The Sprint 1 review follow-up (#47) is listed in Sprint 2 according to its milestone.
+
+| Sprint | Issue | Planned activity | Owner | Status |
+|---|---|---|---|---|
+| Sprint 1 | [[task:#2]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/2) | Set up the project README | Austin | **Closed / completed** |
+| Sprint 1 | [[task:#5]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/5) | Early Related Work writing; overlaps #8 | Brady | **Closed / completed** |
+| Sprint 1 | [[task:#6]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/6) | Write the problem statements | Max | **Closed / completed** |
+| Sprint 1 | [[task:#7]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/7) | Write the Abstract and development plan | Rebekah | **Closed / completed** |
+| Sprint 1 | [[task:#8]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/8) | Compare related games and document sources | Brady | **Closed / completed** |
+| Sprint 1 | [[task:#9]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/9) | Prepare cover information and Introduction | Austin | **Closed / completed** |
+| Sprint 1 | [[task:#15]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/15) | Establish the shared Unity project | Austin | **Closed / completed** |
+| Sprint 1 | [[task:#17]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/17) | Retire duplicate prototype-goal tracking | Austin | **Closed / retired** |
+| Sprint 1 | [[task:#18]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/18) | Track shared Unity environment requirements; overlaps #15 | Austin | **Closed / completed** |
+| Sprint 1 | [[task:#19]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/19) | Retire duplicate proposal-goal tracking | Austin | **Closed / retired** |
+| Sprint 1 | [[task:#20]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/20) | Document proposal motivation and initial content | Austin | **Closed / completed** |
+| Sprint 1 | [[task:#28]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/28) | Write goals and measurable objectives | Austin | **Closed / completed** |
+| Sprint 1 | [#36](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/36) | Objective 2.1 — Implement movement, traversal utilities, and a handcrafted traversal room | Brady | **Closed / completed** |
+| Sprint 1 | [#37](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/37) | Objective 2.2 — Implement shared combat, ability costs, damage scaling, and target defeat | Max | **Closed / completed** |
+| Sprint 2 | [#32](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/32) | Objective 1.1 — Define and implement starting playstyles; align class wording with the approved weapon-and-element direction | Austin | **Open / planned** |
+| Sprint 2 | [#33](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/33) | Objective 1.2 — Implement five attributes, Health/Stamina/Mana, leveling, and respec | Austin | **Open / planned** |
+| Sprint 2 | [#34](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/34) | Objective 1.3 — Implement weapon replacement, scaling grades, Mastery, affixes, and up to three active skills | Max | **Open / planned** |
+| Sprint 2 | [#35](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/35) | Objective 1.4 — Implement boons, effects, statuses, at least four build interactions, and controlled proc behavior | Rebekah | **Open / planned** |
+| Sprint 2 | [#38](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/38) | Objective 2.3 — Implement at least three enemy encounter configurations, attacks, defeat, completion, and rewards | Kim | **Open / planned** |
+| Sprint 2 | [[task:#47]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/47) | Complete the Sprint 1 review and document evaluation follow-up | Brady | **Closed / completed** |
+| Sprint 2 | [[task:#48]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/48) | Prepare the Objective 3.3 playtest procedure, evidence sheet, and analysis plan | Brady | **Open / planned** |
+| Sprint 2 | [[task:#49]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/49) | Draft proposal sections 3–5, system diagrams, and the Sprint 1–3 activity plan | Brady | **Open / planned** |
+| Sprint 2 | [[task:#51]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/51) | Revise the Sprint 1 carry-over table and goal allocation | Brady | **Open / planned** |
+| Sprint 3 | [#39](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/39) | Objective 3.1 — Build three-Act branching routes, at least two route choices per Act, and handcrafted-room progression | Kim | **Open / planned** |
+| Sprint 3 | [#40](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/40) | Objective 3.2 — Implement at least four node/reward types and track Gold, XP, Attribute Points, and Mastery | Rebekah | **Open / planned** |
+| Sprint 3 | [#41](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/41) | Objective 3.3 — Conduct at least five playtest sessions and analyze build variety and changed decisions | Brady | **Open / planned** |
+| Sprint 4 | [#87](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/87) | Revise and expand on section 4 of the proposal | Max | **Open / planned** |
+
+Goals 1 and 2 group the Sprint 2 work, and Goal 3 groups the Sprint 3 work. Their epics are defined in §2 and are not additional tasks or additional story points. Objective rows summarize the activities needed to deliver those objectives; their acceptance criteria remain in §2 and the linked issues. Starting-playstyle requirements still need alignment with the approved weapon-and-element direction.
+
+The sprint table excludes records with no assigned sprint: [#13](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/13) (undefined test record), [#26](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/26) (course-file updates), and instructor records [#3](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/3), [#22](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/22), [#24](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/24), and [#43](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/43). Their classification, owners, and any remaining work need board reconciliation. These sprint allocations do not replace §6's CPSC 491 implementation timeline.
+
+Verification will cover movement and collision, ability costs and cooldowns, damage and defeat, progression changes, encounter completion, rewards, and route transitions as systems become available. Playtests will use a recorded build version and consistent tasks. The team will compare choices and explanations across at least five sessions once build and route decisions are functional. Earlier movement and combat checks are component tests rather than the completed build-variety study.
 
 ## 5. Project Outcomes
 
-The current Project Rogue prototype establishes an integrated foundation for the major systems proposed in this project. Development on `develop` includes starting classes, character attributes and resources, weapon progression, combat and traversal mechanics, boons/effects, handcrafted room work, run-local rewards, and the prototype menu flow. These systems are prototype implementations rather than final game content, but together they provide a playable basis for evaluating how character-building decisions, action gameplay, and room progression can interact.
+The intended outcome is a downloadable Windows version of Project Rogue that supports weapon-and-element builds through action combat, progression, rewards, and branching routes through handcrafted rooms. The finished implementation will be accompanied by the source repository, build and run instructions, player-facing control and gameplay instructions, design and specification documents, and the final project report. Playtest records and analysis will describe whether testers formed different builds and changed decisions in response to rewards or route options, including limitations and unresolved issues. CPSC 490 establishes the proposal and prototype foundation; the broader implementation is planned for CPSC 491. Windows packaging and minimum hardware requirements will be confirmed through standalone-build testing.
 
-The starting-class system provides Knight, Mage, and Thief profiles with different starting attributes and Health, Stamina, and Mana values. Each class also has a distinct traversal utility while remaining able to use every supported weapon family. Run-local progression builds on these profiles through Attribute Point investment, weapon-family Mastery, replaceable weapons, affixes, active skills, boons, and other rewards. The intent is that starting class influences the beginning of a build without permanently determining the player's later equipment or decisions.
-
-The prototype's movement and combat foundations support horizontal movement, jumping, class traversal utilities, basic attacks, active abilities, resource costs, damage scaling, and target defeat. Shared boon/effect logic and run-reward work extend those foundations so that later systems can modify combat and progression consistently. Handcrafted rooms and menu flow provide a framework for presenting these systems as a playable experience rather than as isolated scripts or test scenes.
-
-To launch the current demonstration from the repository, update to the current `develop` branch, add `prototype/ProjectRogue` to Unity Hub, and open the project with Unity 6000.3.25f1. Open `Assets/Scenes/TitleScreen.unity`, enter Play mode, and select **Start game**. In the playable arena, the player can move with A/D or the arrow keys, jump with Space, use the class traversal action with Left Shift, use the basic attack with J, and use the active ability with K. Escape opens the pause menu. The title, pause, settings/controls, quit-confirmation, death, and completion screens demonstrate the current UI flow, and retrying begins a fresh attempt.
-
-Separate verification tools and development scenes provide evidence for systems that extend beyond the single arena presentation. Class verification checks the three starting profiles and unrestricted weapon-family compatibility. Movement verification checks class traversal behavior. Progression, combat, boon/effect, and room checks exercise their corresponding systems. These checks supplement manual gameplay testing and Windows build testing; they do not establish final balance, final content volume, or completion of the full three-Act run.
-
-The most important remaining prototype gaps are the full Objective 2.3 encounter set, the complete Objective 3.1 three-Act branching route graph, and the Objective 3.3 playtest study. Completing those items will allow the team to evaluate the project's central question more directly: whether players create distinct builds and change their decisions in response to weapons, rewards, and route opportunities.
-
-The intended final outcome remains a downloadable Windows version of Project Rogue accompanied by source code, build and run instructions, controls and gameplay documentation, design and specification documents, test evidence, and the completed project report. Final conclusions will distinguish observed playtest results from design intentions and will document limitations instead of treating the prototype itself as proof of long-term replayability or balance.
+The current prototype provides separate movement/traversal and combat demonstrations in `develop`, documented by merged PRs [#44](https://github.com/austin2578/CPSC490-G18-ProStrats/pull/44) and [#45](https://github.com/austin2578/CPSC490-G18-ProStrats/pull/45). To inspect them, clone the repository, select an up-to-date `develop` checkout containing those changes, add `prototype/ProjectRogue` to Unity Hub, and open it in Unity 6000.3.25f1. Open `Assets/Scenes/TraversalRoom.unity` and enter Play mode for traversal, or `Assets/Scenes/Test_Combat.unity` for combat; combat uses J for a basic attack, K for an active ability, and M to cycle test loadouts. The merged PRs record movement, traversal, resource, cooldown, scaling, and target-defeat checks. These foundations do not yet demonstrate a complete end-to-end run: attribute scaffolding, unfinished element effects, projectile-wall behavior, and integration with encounters, progression, and routing remain work. A tested standalone Windows release and the full playtest study are intended deliverables rather than established results of these Editor demonstrations.
 
 ## 6. Project Timeline
 
-CPSC 491 will focus on converting the CPSC 490 prototype into a cohesive, testable game build and completing the evaluation required by the project goals. The estimates below are team-hours rather than individual assignments; actual distribution will depend on the remaining defects, content workload, and results of playtesting.
+> Identifies tasks (project objectives) to be performed, milestones to be
+> met, and the estimated number of hours for each task.
 
-| CPSC 491 period | Primary work | Milestone / evidence | Estimated team-hours |
-|---|---|---|---:|
-| Weeks 1–2 | Stabilize the integrated baseline; finish remaining encounter and route acceptance criteria from Objectives 2.3 and 3.1 | Clean integrated build; open objective gaps either completed or explicitly re-scoped | 50 |
-| Weeks 3–4 | Expand handcrafted combat/traversal rooms and connect them through the three-Act route structure | Playable multi-room run with at least two route choices per Act | 45 |
-| Weeks 5–6 | Integrate encounter variety, node rewards, Gold/XP/AP/Mastery progression, and route consequences | Rewards and encounters affect later build/route decisions | 40 |
-| Weeks 7–8 | Tune classes, weapons, affixes, boons, resources, and UI readability | Balance pass with documented test cases and no blocking integration defects | 35 |
-| Weeks 9–10 | Conduct the Objective 3.3 playtest study | At least five recorded sessions with class, weapon, route, and build decisions | 30 |
-| Weeks 11–12 | Analyze playtest results and revise unclear, dominant, or underused systems | Playtest summary plus targeted gameplay revisions | 40 |
-| Weeks 13–14 | Windows build hardening, controller/input review, performance checks, packaging, and regression testing | Candidate Windows release build and regression evidence | 30 |
-| Week 15 | Final demonstration, final report, documentation cleanup, and release archive | Submission-ready game build, repository, and final project report | 25 |
+〈**This is the plan for CPSC 491 next semester — the implementation timeline,
+not this semester's proposal work.** Identify the tasks (your objectives from
+§2), the milestones, and the estimated hours for each, in the order they will
+be built. State the assumptions it rests on (sponsor availability, data
+access, hardware).〉
 
-**Estimated CPSC 491 effort: 295 team-hours.**
+| Task (objective) | Milestone | Owner | Est. hours | Spring phase |
+|---|---|---|---|---|
+| 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 |
+| 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 |
 
-Major checkpoints will be reviewed against the measurable objectives in §2 rather than only against feature count. If playtesting shows that an interaction is confusing or that a build path dominates the available choices, the schedule reserves iteration time before final packaging so that the team can revise the system and document the effect of the change.
+〈Do **not** put this fall's four proposal sprints here — those live on the
+project board and in `docs/sprint-reviews/`. This section answers "how does
+the system actually get built next semester?"〉
 
 ## 7. AI Usage
 
 ### Overall Summary
 
-The team used Codex, ChatGPT, and Claude during development and documentation. AI assistance was used for code scaffolding, debugging, verification tooling, documentation and diagram drafting, Git workflow support, and pull-request descriptions. Pull requests that did not disclose AI use are not represented below. Based on contributor disclosures, the team estimates that approximately one-third of the Unity prototype code, proposal, design material, and diagrams received some form of AI assistance. This estimate is approximate because assistance ranged from small wording changes to implementation scaffolding.
-
-AI-generated material was treated as draft input rather than automatically accepted output. Contributors reviewed AI-assisted changes, tested code in Unity where applicable, checked documentation against the repository and issue criteria, and remained responsible for the final submitted work.
+The team used three AI tools during the project: Codex, ChatGPT, and Claude. AI tools assisted mainly with the prototype code generation and scaffolding. A small portion of AI assistance is contributed to verification, documentation drafting, diagram drafting, and pull request descriptions. Pull requests that did not involve AI usage are not listed in this section. Based on each contributor's disclosure, it is estimated that approximately one-third of the Unity prototype code, proposal, design, and diagrams were AI assisted. The AI assisted share was approximated based on the scope of usage reported by the contributor and the number of pull requests that reported AI usage. Across all pull requests, a team member reviewed the AI assisted documents and verified it before merging.
 
 ### UI prototype — task #79
 
-Codex assisted with implementation code, documentation, and verification tooling for the menu and arena flow. The author supplied the design direction, reviewed the implementation, and checked the resulting behavior. Automated Editor verification and a Windows build are recorded in the [menu verification report](../docs/testing/ui-menu-flow.md). Human gameplay acceptance and teammate review are recorded separately.
+Codex assisted with documentation and verification tooling. The menu and arena implementation was collaborative: I provided design direction and reviewed the result, and Codex assisted with implementation code.
+
+Automated Editor verification and a Windows build are recorded in the [menu verification report](../docs/testing/ui-menu-flow.md). Human gameplay acceptance and teammate review remain pending. This task-specific disclosure does not supply the team's outstanding project-wide assistance estimates.
 
 ### Proposal §4 menu write-up — task #86
 
-ChatGPT was used to prepare the pull-request description. The §4 write-up and Figure 3 were produced without AI assistance according to the contributor disclosure.
+ChatGPT was used only to prepare the pull request description. The §4 write-up and Figure 3 were written without AI assistance.
 
 ### Shared movement and traversal room — task #36
 
-Codex assisted with movement implementation, scene and asset setup, verification tools, and the pull-request description. A teammate reviewed the work. The traversal-room verification and Unity Play Mode checks were used to validate movement behavior.
+Codex assisted with the movement code implementation, scene and asset setup, verification tools, and the pull request description. Another teammate reviewed and approved the movement and traversal room behavior. The traversal room verification passed for all weapon and element combinations, tested in Play Mode, and the repository harness reported zero failures.
 
 ### Combat pipeline — task #37
 
-Claude assisted with the skeleton of several combat files and initial ability values. The author completed and revised the implementation, then tested damage, resource costs, cooldowns, attribute scaling, resource depletion behavior, and enemy defeat in Unity Play Mode.
+Claude helped create the skeleton of several combat files and the initial ability values and the author wrote the remaining implementation. The code was verified by testing damage, resource costs, cooldowns, attribute scaling, behavior when resources are depleted, and enemy defeat in Unity Play Mode. The author also compared the results against Objective 2.2.
 
 ### Attributes, resources, and respec — task #33
 
-ChatGPT assisted with `AttributeSet`, `PlayerProgression`, Health and resource configuration methods, the Objective 1.2 verification script, and test procedures. The author manually tested leveling, Attribute Point investment, respec, combat compatibility, and resource behavior.
+ChatGPT assisted with editing `AttributeSet`, `PlayerProgression`, Health and resource configuration methods, Objective 1.2 verification script, and test procedures. Manual testing was done for leveling, Attribute Point investment, respec, combat compatibility, and resources.
 
 ### Starting classes and class traversal — task #32
 
-ChatGPT assisted with class architecture, implementation scaffolding, editor setup utilities, verification code, UI integration, and the traversal refactor. The author compiled and ran the project and manually tested all three classes and their traversal abilities in Unity Play Mode.
+ChatGPT assisted in building the class architecture, implementation scaffolding, editor setup utilities, verification code, and UI integration. ChatGPT also assisted with in refactoring class traversal code. The author compiled and ran the project and manually tested all three classes and their abilities in Unity Play Mode.
 
 ### Boons, status effects, and build interactions — task #35
 
-Claude drafted portions of the effect implementation. The author debugged and revised the code and integrated it with the existing combat files. Unity Play Mode checks covered baseline damage, critical-damage and resource-cost boons, Burn behavior, and proc-depth limits. Dodging remained untested in the cited task evidence.
+Claude drafted the implementation of the effect files. The author debugged the code, added comments, and edited the existing combat files to integrate it. In Unity Play Mode, the author confirmed that baseline damage remained unchanged and that a critical damage boon and a resource cost boon behaved as expected. It was verified that Burn ticked and expired correctly, dodging remained untested, and effect chains stop at proc depth 3 without looping.
 
 ### Node rewards and run progression — task #40
 
-Claude assisted with draft scripts in `Assets/Scripts/Run/` and compilation debugging. The author integrated the scripts with the combat foundation, resolved remaining compile errors, and built the test room manually. Testing confirmed XP and Gold rewards and the prototype debug choice flow.
+Claude assisted in creating draft scripts in `Assets/Scripts/Run/` and debugged compilation errors. The author integrated the code with the existing combat scripts, resolved the remaining compile errors, and built the test room manually in Unity. The author confirmed that the project compiles with zero errors, playtested the room, and confirmed that defeating a dummy enemy grants XP and Gold. It was also verified that the debug panel can be shown, hidden, and used to make choices, and that a door can lead the next node.
 
 ### Run, room, and reward flow diagram — task #58
 
-Claude drafted the first version of the flow chart. The author revised the final diagram and wrote the accompanying Markdown documentation. Repository documentation checks were used to validate the files.
+Claude drafted the first version of the flow chart. The author revised it into the final diagram and wrote the accompanying Markdown documentation without AI assistance. The documentation harness reported zero failures and zero warnings. Some features shown in the diagram still require a team decision to be made.
 
 ### Proposal sections 3–5 — task #49
 
-Codex assisted with drafting, architecture and system-context diagrams, activity-table organization, and repository verification. The proposal requirements and activity assignments were reviewed by another teammate.
+Codex assisted with drafting, architecture and system context diagrams, activity table organization, and repository verification. The repository harness reported zero failures warnings, and the issue link, diagram XML, and whitespace checks passed. The proposal, requirements, and activity assignments were checked and approved by another teammate.
 
 ### Playtest procedure — task #48
 
-Codex drafted the playtest document and related proposal update. The team reviewed the resulting document before merge.
+Codex drafted the playtest document text and the related proposal update. All documents were checked by a teamate and approved.
 
 ### Problem statements (§1.2) — task #6
 
-Codex produced the first draft of the problem statements and the problem-to-goal mapping table. The author revised the prose and the section received peer review before merge.
+Codex produced the first draft of the problem statements and the problem and goal mapping table. The local repository check reported zero failures and three warnings. Final prose was reviewed by the author and peer reviewed before merging.
 
 ### Cover page and Introduction (§1)
 
-ChatGPT assisted with an initial outline, draft wording, and organization feedback. The author revised the Introduction, checked it against the Project Rogue design, and verified the team/project information and proposal structure.
+ChatGPT helped develop an initial outline and draft of the Introduction and gave feedback on its organization and wording. The author reviewed and revised the Introduction, confirmed its alignment with initial Project Rogue design, and verified team and project information. The contributor also compared the section against the course proposal template and ran the repository harness.
 
 ### Goal 1 specification
 
-ChatGPT assisted with the first draft and organization of the Goal 1 specification, including requirement wording, tables, acceptance criteria, and open questions. The author compared the specification against the approved Goal 1 objectives and linked issues and ran the repository checks.
+ChatGPT assisted with the first draft and organization of `docs/specs/flexible-character-progression.md`, including requirement writing, tables, acceptance criteria, and open questions. The author compared the specification against the approved Goal 1 objectives in §2, the linked issues #29 and #32–#35, and the repository harness passed.
 
 ### UI screens documentation — task #76
 
-Claude assisted with Markdown formatting in `docs/design/ui-screens.md`. The contributor disclosure reports no AI assistance for the UI screen images themselves. The author previewed the document and confirmed that all eleven images rendered.
+Claude helped with the Markdown formatting of `docs/design/ui-screens.md`. The AI disclosure reports no assistance for the UI screen images. The author previewed the document and confirmed that all eleven images render.
 
 ### Goals and objectives (§2) — task #28
 
-AI assistance was used during drafting and review of the measurable goals and objectives. The final objective wording was checked against the linked GitHub epics and stories and retained as the project's requirements baseline.
+ChatGPT was used to draft goals and objectives. Final prose was rewritten and verified by the author.
+
+(To be finished after completion of Sprint 4)
 
 ## 8. References
 
