@@ -168,7 +168,7 @@ Weapon progression is the part of the build system that makes a new weapon a dec
 
 #### Data model
  
-![Figure 6: Data model of the weapon system](Images\fig6.png)
+![Figure 6: Data model of the weapon system](../proposal/Images/fig6.png)
  
 *Figure 6. Weapon system data model. Green classes are new in this objective.*
  
@@ -201,7 +201,7 @@ An affix is a data asset with a stat type, flat damage or percent damage, and a 
 
 #### How damage is composed
  
-![Figure 7: How weapon damage and ability damage are combined](Images\fig7.png)
+![Figure 7: How weapon damage and ability damage are combined](../proposal/Images/fig7.png)
  
 *Figure 7. Damage composition from weapon base to final damage.*
  
@@ -209,7 +209,7 @@ Figure 7 shows how the weapon's contribution joins the combat pipeline. The weap
 
 #### Equipment, skills, and Mastery
  
-![Figure 8: Equipping a weapon and preserving skill loadouts and Mastery](Images\fig8.png)
+![Figure 8: Equipping a weapon and preserving skill loadouts and Mastery](../proposal/Images/fig8.png)
  
 *Figure 8. What happens when the active weapon is replaced.*
  
@@ -276,7 +276,7 @@ Three design goals shaped the implementation. The first is a single damage path:
 
 #### The attack pipeline
  
-![Figure 4: The attack pipeline from player input to events](Images\fig4.png)
+![Figure 4: The attack pipeline from player input to events](../proposal/Images/fig4.png)
 
 *Figure 4. Every attack follows the same sequence of checks before any damage is applied.*
  
@@ -286,7 +286,7 @@ Once the checks pass, the next ready time is recorded and the base damage is cho
 
 #### Module structure
  
-![Figure 5: Component diagram of the combat module and its neighbors](Images\fig5.png)
+![Figure 5: Component diagram of the combat module and its neighbors](../proposal/Images/fig5.png)
  
 *Figure 5. Combat module components (green), shared contracts (blue), and systems owned by other objectives (grey).*
  
