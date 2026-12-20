@@ -160,11 +160,195 @@ Objective 1.2 defines Vigor, Strength, Dexterity, Mind, and Constitution togethe
 
 Objective 1.3 defines one active weapon at a time, replaceable weapons, S/A/B/C/D/E scaling grades, family-based Mastery retained across same-family replacements, randomized affixes, and up to three equipped active weapon skills. [[story:#34]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/34)
 
+### Weapon progression (Objective 1.3)
+ 
+#### Purpose and approach
+ 
+Weapon progression is the part of the build system that makes a new weapon a decision and not only a larger number. The implementation,and is in `prototype/ProjectRogue/Assets/Scripts/Weapons/`. It supports one active weapon at a time, replacement during a run, S to E attribute scaling grades, weapon-family Mastery that is retained across replacements within a family, randomized affixes, and up to three equipped active skills. It builds on the combat module and adds nothing to it except an interface implementation.
+
+#### Data model
+ 
+![Figure 6: Data model of the weapon system](../proposal/Images/fig6.png)
+ 
+*Figure 6. Weapon system data model. Green classes are new in this objective.*
+ 
+Figure 6 shows the central design decision, which is the separation of a weapon's permanent definition from an individual copy of it. `WeaponData` is a data asset that records the weapon's family, base damage, a scaling grade for each attribute that matters, its basic attack, the skills its family can use, and a pool of possible affixes. `WeaponInstance` is a plain object created from a definition, and it rolls its own affixes at creation. The separation is needed because an asset is shared: if random affixes were stored on the asset, every copy of a sword would change together. With instances, two copies of the same sword can differ, which is what makes drops interesting.
+ 
+`EquipmentManager` holds exactly one `WeaponInstance` and three skill slots, and it implements the `IWeaponSource` interface that `PlayerCombat` already knows how to use. `MasteryTracker` is separate from the equipment on purpose, because Mastery must outlive any one weapon.
+ 
+#### Scaling grades
+ 
+Each weapon assigns a grade from S to E to each attribute that affects it. A grade is worth a number of damage points per attribute point, so the same attributes produce different damage on different weapons.
+ 
+| Grade | S | A | B | C | D | E |
+|---|---|---|---|---|---|---|
+| Damage per attribute point | 1.0 | 0.8 | 0.6 | 0.4 | 0.25 | 0.1 |
+ 
+The multipliers are placeholders to be tuned in playtesting; they step down evenly and stay above zero so that even a poor grade still contributes. The four test weapons demonstrate the range (attributes all 5, no affixes).
+ 
+| Weapon | Family | Base | Scaling | Scaled base |
+|---|---|---|---|---|
+| ShortSword | Sword | 10 | Strength A, Dexterity C | 10 + 5×0.8 + 5×0.4 = 16 |
+| RustySword | Sword | 10 | Strength E, Dexterity E | 10 + 5×0.1 + 5×0.1 = 11 |
+| HuntingBow | Bow | 9 | Dexterity A, Strength D | 9 + 5×0.8 + 5×0.25 = 14.25 |
+| ApprenticeWand | Wand | 8 | Mind S, Dexterity E | 8 + 5×1.0 + 5×0.1 = 13.5 |
+ 
+Raising Strength from 5 to 15 increases the ShortSword's scaled base from 16 to 24, a gain of 8, because its Strength grade is A, but increases the RustySword's from 11 to 12, a gain of 1, because its grade is E. This difference is how the system rewards investing in the attribute a weapon values.
+ 
+#### Randomized affixes
+ 
+An affix is a data asset with a stat type, flat damage or percent damage, and a minimum and maximum. Four test affixes are defined: Sharpened (flat, 2 to 6), Keen (flat, 1 to 3), Fierce (percent, 5 to 15), and Brutal (percent, 10 to 25). When a weapon instance is created it chooses a random number of affixes between its configured minimum and maximum, here one to three, limited by the size of the pool. It draws them from a copy of the pool and removes each one it picks, so a weapon never rolls the same affix twice, and it draws each affix's value uniformly between that affix's minimum and maximum. The pool needs more than three entries or every roll would look alike, and having both flat and percent types demonstrates both ways an affix can change damage. Only these two types exist because they are the only ones that currently have an effect.
+
+#### How damage is composed
+ 
+![Figure 7: How weapon damage and ability damage are combined](../proposal/Images/fig7.png)
+ 
+*Figure 7. Damage composition from weapon base to final damage.*
+ 
+Figure 7 shows how the weapon's contribution joins the combat pipeline. The weapon computes its own damage, its scaled base plus flat affixes, multiplied by one plus the sum of percent affixes divided by one hundred, and returns it through `IWeaponSource`. `CombatResolver.ComputeDamage` then treats that value as the base damage of the attack, so the ability's own scaling and multiplier apply on top. For example, a ShortSword with a rolled Sharpened +4 and Fierce +9% has weapon damage (16 + 4) × 1.09 = 21.8, and a SwordSlash with Strength scaling of 0.5 then deals (21.8 + 2.5) × 1 = 24.3. One consequence is that an attribute can count twice, once through the weapon's grade and once through the ability's own scaling. This has not been decided as intended, and the ability scaling can be set to zero if the team wants weapons to be the only source.
+
+#### Equipment, skills, and Mastery
+ 
+![Figure 8: Equipping a weapon and preserving skill loadouts and Mastery](../proposal/Images/fig8.png)
+ 
+*Figure 8. What happens when the active weapon is replaced.*
+ 
+Figure 8 shows what the equipment manager does when a weapon is replaced. It first saves the current three skill slots under the previous weapon's family, sets the new weapon as current, and then restores the loadout saved for the new weapon's family, or starts with three empty slots if none exists. This means a player can switch to a bow and back to a sword without losing the sword's skills. A skill can only be placed in a slot if it belongs to the current weapon's skill list, and a slot index outside the three available is rejected.
+ 
+Mastery is stored per weapon family on the player and not on the weapon, and it is not touched when a weapon is replaced. That is what satisfies the requirement that Mastery be retained across replacements within the same family while a different family keeps its own separate progress. Mastery is earned by landing hits: the tracker listens to the combat module's `DamageResolved` event, ignores hits not dealt by the player, and adds experience to the family of the equipped weapon, five per hit with one hundred needed per level, both placeholders. This means the weapon system uses combat only through its public event, with no change to the combat code.
+ 
+#### Design decisions and rejected alternatives
+ 
+| Decision | Alternative considered | Reason for the choice |
+|---|---|---|
+| Separate definition and instance | Storing rolls on the shared asset | Copies of one weapon must be able to differ |
+| Mastery per family on the player | Mastery stored on each weapon | Required for Mastery to survive replacement in the same family |
+| Arrays of attribute and grade pairs | A dictionary of attribute to grade | Unity cannot show or save dictionaries in the Inspector |
+| Mastery from landed hits | Mastery from enemy kills | Works before enemies exist and reads the combat event directly |
+| Skill loadout saved per family | One shared set of three slots | Switching weapons does not destroy a player's choices |
+| Only flat and percent affix types | Also an attack-speed affix | An affix with no effect would be misleading, so it was removed |
+ 
+#### Verification
+ 
+Each acceptance criterion was checked in a test scene using a helper script that swaps weapons with a key and reports the equipped weapon, scaled damage, affixes, skill slots, and Mastery level in the Console. [Replace the Observed column with your recorded results.]
+ 
+| Criterion | Method | Expected |
+|---|---|---|
+| One active weapon at a time | Swap weapons and read the equipped weapon | Exactly one weapon equipped, and damage matches it |
+| Replacement during a run | Swap several times in play mode | New weapon takes effect with no restart |
+| S to E scaling | Compare scaled base values and change Strength | ShortSword rises by 8, RustySword by 1 |
+| Mastery kept within a family | Hit 20 times, then swap sword to sword | Level 1 after 20 hits and still 1 afterwards |
+| Mastery separate across families | Swap to the bow and wand | Their levels are 0 | [result] |
+| Randomized affixes | Roll five copies of one weapon | Different affixes and values, inside their ranges, no repeats |
+| Three skill slots | Fill slots and press 1, 2, 3 | Three different skills fire through the combat pipeline |
+| Fourth slot rejected | Try to set a fourth slot | Returns false |
+| Other family's skill rejected | Try a bow skill while holding a sword | Returns false |
+| Loadout kept per family | Swap to the bow and back | Sword skills are restored |
+ 
+The main limitations are the double scaling described above, placeholder numbers for grades, Mastery thresholds, and affix ranges, and Mastery that unlocks nothing yet.
+
 Objective 1.4 defines shared boons, effects, and statuses that can modify attacks, resources, and status behavior. The system demonstrates multiple build interactions and tracks source/proc depth to prevent uncontrolled recursive triggers. [[story:#35]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/35)
 
 Objective 2.1 defines horizontal movement, jumping, gravity, ground detection, and class-specific traversal utilities. Completion is demonstrated in a handcrafted traversal room from entrance to exit. [[story:#36]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/36)
 
 Objective 2.2 defines the shared combat pipeline: attacks check cooldowns, spend resources, apply scaling, resolve damage, and hit valid targets. A player can defeat a target with both a basic attack and an active ability. [[story:#37]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/37)
+
+#### Purpose and approach
+ 
+The combat system is the part of Project Rogue that turns a character's build into something the player can feel. Attribute investment, weapon scaling grades, and resource costs only matter if an attack visibly changes because of them, so the combat code was written first and every later system was designed to plug into it. The work was done as a sequence of small tasks and merged in [PR #45](https://github.com/austin2578/CPSC490-G18-ProStrats/pull/45). The code is in `prototype/ProjectRogue/Assets/Scripts/Combat/`, and the behavior can be inspected in `Assets/Scenes/Test_Combat.unity`.
+
+Three design goals shaped the implementation. The first is a single damage path: every basic attack, active ability, and later enemy attack ends in the same two functions, so a rule about damage is written once and verified once. The second is data-driven content: an attack is a data asset that can be created and tuned in the Unity Inspector, so adding an ability does not require writing code. The third is independence: the combat module compiles and runs without the weapon system, the attribute system, or the enemy system being present, because those are built by different people in separate pull requests.
+
+#### Components
+ 
+| Component | Kind | Responsibility |
+|---|---|---|
+| `DamageInfo` | Struct | One hit's record: source object, final amount, damage type, and tags |
+| `IDamageable` | Interface | One method, `TakeDamage(DamageInfo)`; anything that can be hurt implements it |
+| `Health` | Component | Current and maximum health, damage handling, `Damaged` and `Died` events, optional destruction on death |
+| `ResourcePool` | Component | Stamina and Mana with regeneration, and `TrySpend(type, cost)` |
+| `AbilityData` | Data asset | One attack or skill: shape, resource and cost, cooldown, multiplier, damage type, attribute scaling, hitbox, and projectile settings |
+| `CombatResolver` | Static class | `ComputeDamage` and `Apply`, and the `DamageResolved` event |
+| `Projectile` | Component | Arrow or bolt that damages the first valid target and then disappears |
+| `PlayerCombat` | Component | Reads input, checks cooldowns, spends resources, and performs the attack |
+| `AttributeSet` | Component | Temporary stand-in for the attribute system (Objective 1.2) |
+| `IWeaponSource` | Interface | Lets `PlayerCombat` use a weapon system without referencing it |
+
+#### The attack pipeline
+ 
+![Figure 4: The attack pipeline from player input to events](../proposal/Images/fig4.png)
+
+*Figure 4. Every attack follows the same sequence of checks before any damage is applied.*
+ 
+Figure 4 shows what happens when the player presses an attack key. `PlayerCombat.TryUse` first confirms that an ability is assigned, then checks that the ability's cooldown has elapsed, and only then asks `ResourcePool.TrySpend` to pay its cost. The order is deliberate: a player who presses a key too early loses nothing, because the cooldown check comes before the resource is spent, and a player who cannot afford an attack does not start its cooldown. If any check fails, the attack is ignored and no state changes.
+ 
+Once the checks pass, the next ready time is recorded and the base damage is chosen. If a weapon is equipped, the base damage comes from the weapon through the `IWeaponSource` interface; otherwise a fallback value is used, which is what made the combat module testable before weapons existed. `CombatResolver.ComputeDamage` then produces the final amount, and the ability's shape decides how the hit is delivered. A melee ability queries a box in front of the attacker, and a projectile ability spawns a projectile that carries the already computed damage. Both routes end in `CombatResolver.Apply`, which builds a `DamageInfo` record, passes it to the target's `TakeDamage`, and raises the `DamageResolved` event. `Health` subtracts the amount, clamps at zero, and raises `Damaged`, and raises `Died` when health reaches zero.
+
+#### Module structure
+ 
+![Figure 5: Component diagram of the combat module and its neighbors](../proposal/Images/fig5.png)
+ 
+*Figure 5. Combat module components (green), shared contracts (blue), and systems owned by other objectives (grey).*
+ 
+Figure 5 shows how the module is organized. `PlayerCombat` depends on `ResourcePool`, `AbilityData`, `Projectile`, and `CombatResolver`, and the resolver depends only on the `IDamageable` interface and the `DamageInfo` record. `Health` implements `IDamageable`, so the resolver never needs to know whether it is hitting the player, a training dummy, or an enemy. The two dashed connections from `PlayerCombat` are optional. `AttributeSet` supplies attribute values for scaling and is a temporary stand-in for Objective 1.2, and `IWeaponSource` is implemented by the equipment manager from Objective 1.3. Because `PlayerCombat` asks for these through components and interfaces, it behaves correctly when they are absent. The grey `EnemyController` from Objective 2.3 uses the same resolver and the same ability assets as the player, which is how enemy attacks are verified in the same place as player attacks.
+ 
+#### Damage model
+ 
+The final damage of an attack is computed as follows:
+ 
+> final damage = (base damage + attribute value × the ability's per-point scaling) × the ability's damage multiplier
+ 
+The attribute used for scaling is chosen per ability, so a sword skill can scale with Strength while a wand skill scales with Mind. Setting the per-point scaling to zero removes attribute scaling from an ability. The table shows the six test abilities used in the combat scene, with all attributes set to 5 and the fallback base damage of 10.
+ 
+| Ability | Shape | Cost | Cooldown (s) | Multiplier | Scaling | Final damage |
+|---|---|---|---|---|---|---|
+| SwordSlash | Melee | 5 Stamina | 0.4 | 1.0 | Strength × 0.5 | (10 + 2.5) × 1 = 12.5 |
+| SwordPowerSlash | Melee | 20 Stamina | 2.0 | 2.5 | Strength × 1.0 | (10 + 5) × 2.5 = 37.5 |
+| BowShot | Projectile | 5 Stamina | 0.6 | 1.0 | Dexterity × 0.5 | (10 + 2.5) × 1 = 12.5 |
+| BowPowerShot | Projectile | 25 Stamina | 2.5 | 2.5 | Dexterity × 1.0 | (10 + 5) × 2.5 = 37.5 |
+| WandBolt | Projectile | 2 Mana | 0.5 | 0.8 | Mind × 0.5 | (10 + 2.5) × 0.8 = 10 |
+| WandBlast | Projectile | 15 Mana | 2.0 | 3.0 | Mind × 1.0 | (10 + 5) × 3 = 45 |
+ 
+Raising Strength from 5 to 15 changes SwordSlash to (10 + 7.5) × 1 = 17.5 and SwordPowerSlash to (10 + 15) × 2.5 = 62.5, which is the check used to verify that scaling is applied. [Confirm these values against the merged ability assets.]
+ 
+#### Melee and projectile attacks
+ 
+A melee attack resolves at the moment of the swing. `PlayerCombat` queries every collider inside a box positioned in front of the attacker, using the ability's hitbox size and offset, which mirror with the direction the attacker faces. Colliders belonging to the attacker are skipped, a layer mask restricts the query to the layers the attack may hit, and a set of already-hit targets ensures that an object with several colliders is damaged once per swing. This keeps the result deterministic and testable, because the outcome depends on the frame of the swing and not on animation timing.
+ 
+A projectile attack spawns a prefab at the ability's offset point and launches it with the ability's speed. The projectile is a kinematic body with a trigger collider, so it is unaffected by gravity and by collisions with other bodies but still detects what it touches. On contact it ignores the attacker's own colliders and any layer outside the mask, ignores objects that are not damageable, and otherwise applies its damage once and destroys itself. A projectile also destroys itself after its lifetime so that missed shots do not accumulate. Its damage is computed when it is fired and not when it lands, so a later change in attributes does not alter a projectile already in flight.
+ 
+#### Resources and cooldowns
+ 
+`ResourcePool` holds Stamina and Mana, with maximums of 100 and 50 and regeneration of 15 and 3 per second. These numbers are placeholders chosen so that physical attacks are sustainable and spells are limited. `TrySpend` returns a boolean and changes nothing when the player cannot afford the cost, which lets the caller cancel the attack cleanly. Free abilities use a resource type of none. Cooldowns are stored per ability, so each ability has its own timer. Health is kept in the separate `Health` component, because enemies use health but not resources.
+ 
+#### Design decisions and rejected alternatives
+ 
+| Decision | Alternative considered | Reason for the choice |
+|---|---|---|
+| One shared resolver for all damage | Damage code inside each weapon or enemy | A rule written once is verified once, and boons and effects have a single place to hook in |
+| Abilities as data assets | Hard-coded numbers in scripts | Tuning needs no code change, and teammates can add abilities in the Inspector |
+| Damage computed when a projectile is fired | Computing damage on impact | Predictable behavior and a simpler contract; the trade-off is that impact-time effects such as falloff are not possible |
+| Melee hit resolved by a box query at the swing | A persistent hitbox collider driven by animation | No dependency on animation; the trade-off is that the attack has no sweep over time |
+| Weapons and attributes reached through interfaces | Direct references to those systems | The combat module compiles and runs on its own while those systems are built elsewhere |
+| Static resolver with a global event | A resolver component on each object | Simple call sites; the trade-off is that the event is shared across the whole game and needs care in tests |
+| Cooldown checked before the cost is spent | Spending first | A player who presses early loses nothing |
+ 
+#### Verification
+ 
+Verification is manual and was performed in `Test_Combat.unity`, where a training dummy with 500 health stands in front of a test player. Each check below compares an observed value with the value predicted by the damage model.
+ 
+| Check | Method | Expected |
+|---|---|---|
+| Basic attack defeats a target | Attack the dummy with a basic attack until its health reaches zero | Dummy is destroyed |
+| Active ability defeats a target | Repeat with an ability only | Dummy is destroyed |
+| Damage scaling | Raise Strength from 5 to 15 | SwordSlash damage changes from 12.5 to 17.5 |
+| Resource cost | Use an ability and read the pool | Stamina drops by 20 for SwordPowerSlash |
+| Unaffordable attack | Spend Stamina to near zero and press again | Nothing fires, nothing is spent |
+| Cooldown | Press an ability twice in quick succession | The second press does nothing |
+| Melee and projectile | Use the sword, the bow, and the wand | Each hits the dummy |
+| Projectile expiry | Fire away from the dummy | Projectile disappears after its lifetime |
+ 
+The limitations are that projectiles do not stop at walls, projectiles travel only left or right, attribute values come from a stand-in component, input is a temporary debug mapping, and all numbers are placeholders. There are no automated tests; the checks are manual.
 
 Objective 2.3 expands the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards. [[story:#38]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/38)
 
