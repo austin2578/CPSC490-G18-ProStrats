@@ -247,7 +247,61 @@ Each acceptance criterion was checked in a test scene using a helper script that
  
 The main limitations are the double scaling described above, placeholder numbers for grades, Mastery thresholds, and affix ranges, and Mastery that unlocks nothing yet.
 
+
 Objective 1.4 defines shared boons, effects, and statuses that can modify attacks, resources, and status behavior. The system demonstrates multiple build interactions and tracks source/proc depth to prevent uncontrolled recursive triggers. [[story:#35]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/35)
+
+### Boons, effects, and statuses (Objective 1.4)
+ 
+#### Purpose and approach
+
+Boons are temporary build modifiers that a player can obtain during a run. A boon can change a statists and responds to events that occur during combat. Each boon is a data asset that defines its stat modifiers and triggers. Since they can trigger other effects, every attack on a target will carry an `EffectContext` that tracks the proc depth and prevents it from infinitely looping. Statuses are a shared system that boons, weapons, and enemies will use to cast a lasting effect onto a target. 
+
+#### Data model
+(Add figure here)
+
+#### Combat stats and modifiers
+
+`CombatStats` holds the combat numbers that the boons change. Critical chance starts at 0.05 and the multiplier starts at 1.5. The resource cost multiplier starts at 1. Each stat is evaluated as:
+ 
+final value = (base + sum of flat modifiers) × (1 + sum of percent add modifiers) × product of (1 + each percent multiply modifier)
+ 
+Each modifier is one of three types that gets applied in a fixed order. Flat bonuses are added to the base first. PercentAdd bonuses are summed before they are applied to ensure growth at a slower rate. Bonus stats including critical chance are considered flat modifiers. For example, a boon that states critical chance +1 will increase the chance from 0.05 to 1.05.
+
+#### How one attack passes through the system
+(Add figure here)
+
+#### Statuses
+
+Statuses are applied onto a target and its stacks can increase to the maximum thershold before the duration resets. The controller records the applier's context and updates the target's modifiers with the stack count. It raises a `StatusApplied` event that boons can react to. In each frame, the controller has a timer for every active status and deals damage as its tick interval passes. Burn in the test scene ticks for 2 damage for each second and expires after 3 seconds. A status is removed when its duration is depleted or if the target dies. Ticks use the same resolver as attacks but they can only deal damage and do not trigger and on hit boons.
+
+#### Design decisions and rejected alternatives
+
+| Decision | Alternative considered | Reason for the choice |
+|---|---|---|
+| Boons as data with reusable effect assets | One script per boon | Most boons need no new code, effects are shared between boons and statuses |
+| Context object carried with every hit | Global counter during a chain | Works when several chains run at once and accounts for full source chain |
+| Hard depth limit plus permissions | Permissions only | the depth limit guarantees an end to a loop even if a boon is configured incorrectly |
+| Modifiers labelled with their source | Recomputing stats from scratch | A boon or status only removes its own modifiers |
+| Combat stats separate from attributes | Storing crit and cost in `AttributeSet` | Attributes belong to the player's build and combat stats can also be put on enemies |
+| Boons hook in through events | Calling boons from inside the resolver | The combat module stays independent |
+| Tick damage through the shared resolver | Subtracting Health directly | Status damage follows the same single damage path as every other hit |
+
+#### Verification
+ 
+The objective required four distinct builds which were verified through Unity Play Mode against a training dummy.
+ 
+| Check | Method | Expected |
+|---|---|---|
+| Existing combat unchanged | Use the sword basic attack with no boon components added | 10 damage as base value |
+| Boons modify attacks | Add a boon with CritChance +1 | Hits deal 15 instead of 10 (×1.5 increase) |
+| Boons modify resources | Add a boon with ResourceCostMultiplier −0.5 | Wand skill cost decrease 15 to 7.5 |
+| Status system | Apply Burn to training dummy | Ticks 2–3 times for 2 damage each then stops after 3 seconds |
+| Proc depth | Add Explosion boon that triggers itself | Chain stops at depth 3 and no loop |
+
+#### Limitations
+
+Dodge triggers exist but have not been tested and conditional damage and context overrides are also untested. Only two types of effects exist so far and boons are not offered as a reward for clearing a node yet. Stat values such as critical chance and cost reductions are currently placeholders used for playtesting.
+
 
 Objective 2.1 defines horizontal movement, jumping, gravity, ground detection, and class-specific traversal utilities. Completion is demonstrated in a handcrafted traversal room from entrance to exit. [[story:#36]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/36)
 
@@ -350,11 +404,87 @@ Verification is manual and was performed in `Test_Combat.unity`, where a trainin
  
 The limitations are that projectiles do not stop at walls, projectiles travel only left or right, attribute values come from a stand-in component, input is a temporary debug mapping, and all numbers are placeholders. There are no automated tests; the checks are manual.
 
-Objective 2.3 expands the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards. [[story:#38]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/38)
+
+Objective 2.3 expanxds the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards. [[story:#38]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/38)
+
 
 Objective 3.1 defines a three-Act branching route graph with at least two route choices per Act. Selected nodes load handcrafted rooms, and completed rooms advance the run without fast-travel backtracking. [[story:#39]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/39)
 
-Objective 3.2 defines at least four node/reward types and run-local tracking for Gold, XP, Attribute Points, and Mastery. Completing nodes grants rewards that can affect later build or route decisions. [[story:#40]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/40)
+
+Objective 3.2 defines at least four node/reward types and run-local tracking for Gold, XP, Attribute Points, and Mastery. Completing nodes grants rewards that can affect later build or route decisions. (This needs to go back in section 2 -->) [[story:#40]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/40)
+
+### Node rewards and run progression (Objective 3.2)
+ 
+#### Purpose and approach
+Run progression and node rewards is the part of the game system that makes completing a node important for the rest of the run. Each room the player chooses to clear is considered a node that will grant the player rewards upon clearing. Various rewards are available (Gold, XP, Attribute points, and Mastery) and allow the player to unlock different choices and previously locked nodes. This feedback loop is the core of the code implemented in `prototype/ProjectRogue/Assets/Scripts/Run/`.
+
+The implementation is defined by three design goals. The first goal is that all the nodes are data assets that contain the entry requirements, completion rewards, and choices offered to the player. This is necessary for testing in the Unity Inspector so other teammates can add a new event or example node. The second goal is that the run state is cleared when the run ends. This ensures that Gold, XP, Attribute points, and Mastery are run-local. The class’ starting attributes are never modified while other aspects of the build are contained in one object at the start of the run and thrown away when the next run begins. The third goal is that the reward system is independent from the map. `RunSession` checks requirements, grants rewards, and marks a node as cleared but does not check where a node sits or which nodes it is connected to. The three-Act route graph from Objective 3.1 is still open and a temporary debug panel was created to offer nodes and choices to the player. This allows the whole loop to be played and tested. 
+ 
+#### Data model
+(Add diagram here)
+
+#### Node and reward types
+
+The prototype defines seven different reward types listed below. 
+
+| Reward type | Effect | Where it goes |
+|---|---|---|
+| Gold | Adds Gold | `RunProgress.Gold`, spent on choices |
+| Experience | Adds XP and may level up | `RunProgress.Xp`; each level adds three unspent Attribute Points |
+| AttributePoints | Adds unspent Attribute Points directly | Reserved for rare events |
+| MasteryPoints | Adds unspent Mastery | Invested by the player into a weapon family |
+| Heal | Restores Health | `Health` on the player, through `RunManager` |
+| AttributeRespec | Returns Attribute Points allocated in the current run | Class baseline left untouched |
+| MasteryRespec | Returns invested Mastery points | Points become unspent |
+ 
+The objective asks for at least four node or reward types. The prototype content in `RunNodes` defines different node types and uses six of the seven reward types. All numbers are placeholders for playtesting.
+ 
+| Node | Type | Entry requirement | Completion rewards | Choices |
+|---|---|---|---|---|
+| Skirmish | Combat | none | 20–30 Gold, 40 XP | none |
+| Warden | Elite | none | 55–75 Gold, 100 XP, 1 Mastery | none |
+| Wandering Merchant | Shop | none | none | Healing Draught (25 Gold, Heal 40, repeatable), Mastery Tome (90 Gold, +1 Mastery), Sword Drills (60 Gold, needs Sword Mastery 1, +1 Mastery), Unlearn Mastery (40 Gold, Mastery respec) |
+| Campfire | Rest | none | none | Rest (Heal 50) or Reflect (attribute respec) |
+| Trial Shrine | Shrine | Level 3 | 2 Mastery, 50 XP | none |
+| Arcane Vault | Secret | Mind 8 | 90–120 Gold, 30 XP | none |
+| Act 1 Boss | Boss | none | 120–150 Gold, 200 XP, 2 Mastery | none |
+
+#### The node lifecycle
+(Add run room reward flow diagram here)
+
+#### How rewards reach the player
+(Add diagram here)
+
+#### Design decisions and rejected alternatives
+
+| Decision | Alternative considered | Reason for the choice |
+|---|---|---|
+| Nodes as data assets | A subclass for each node type | New nodes need no code |
+| Completion recorded for each instance ID | A flag on the room or asset | The same node can appear again and rewards cannot be granted twice |
+| One `Grant` path for every reward | Each source changes the numbers | One place to log, check, and extend |
+| Run state in plain C# classes | Storing it in a component | Testable without a scene and discarded when the run ends |
+| Separate random source for route and rewards | One shared generator | Spending choices does not change which nodes are offered |
+| Player allocates points | Automatic allocation on level-up | The allocation decision is part of the build customization factor |
+
+#### Verification
+
+Checks were run in Unity Play Mode using the debug panel which shows every tracked value and logs each reward granted. XP rewards, Gold rewards, and the choice flow were confirmed during development.
+ 
+| Check | Method | Expected |
+|---|---|---|
+| Completion grants rewards | Enter and complete combat using the debug panel | Gold rises by 20–30 and XP rises by 40 |
+| Kill rewards | Press Simulate kill | +15 XP and 3–8 Gold; no Mastery |
+| Shop choice | Enter the Merchant and make a choice | Gold cost is spent and reward is logged |
+| No double rewards | Complete a node then try to enter the same room again | Door shows "Already cleared" and no reward granted |
+| Level-up | Gain 100 XP at level 1 | Level 2 and +3 unspent Attribute Points |
+| Level requirement | Trial Shrine below or at level 3 | Locked with "Requires Level 3" then opens on level up |
+| Attribute respec | Take Reflect at the Campfire | Allocated points are refunded and class baseline remains unchanged |
+| New run | Press New Run | Run values cleared and attributes are set back to baseline |
+ 
+#### Limitations
+
+`RunManager` reaches `AttributeSet` and `Health` by reflection which should be implemented in the future as a small interface. The route is displayed through a temporary debug panel rather than the three-Act branching map. The current prototype has no save data and all numbers, prices, and the XP curve are placeholder values.
+
 
 Objective 3.3 is the build-variety playtest study. At least five sessions will record starting class, weapon choices/replacements, route choices, major build decisions, and adaptations made in response to rewards or route options. [[story:#41]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/41) [[task:#48]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/48)
 
