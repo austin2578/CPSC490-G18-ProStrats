@@ -58,9 +58,9 @@ P3. Weapon progression that relies on a single mechanism becomes predictable, so
 
 | Problem | Addressed by |
 |---|---|
-| P1 Build variety and class lock-in | Goal 1 - Flexible character progression [[epic:#29]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/29); Goal 2 - Action gameplay [[epic:#30]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/30) |
-| P2 Structured randomness versus authored quality | Goal 3 - Replayable run structure [[epic:#31]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/31) |
-| P3 Predictable weapon progression | Goal 1 - Flexible character progression [[epic:#29]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/29); Goal 2 - Action gameplay [[epic:#30]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/30) |
+| P1 Build variety and class lock-in | Goal 1 - Flexible character progression; Goal 2 - Action gameplay |
+| P2 Structured randomness versus authored quality | Goal 3 - Replayable run structure |
+| P3 Predictable weapon progression | Goal 1 - Flexible character progression; Goal 2 - Action gameplay |
 
 ## 2. Goals and Objectives
 
@@ -144,21 +144,21 @@ The [prototype guide](../prototype/README.md) documents scenes, controls, and re
 
 ### Specification and design document index
 
-The project separates measurable requirements from implementation details. The Goal 1 specification, [`docs/specs/goal1-flexible-player-progression.md`](../docs/specs/goal1-flexible-player-progression.md), defines starting classes, attributes/resources, leveling and respec, weapon progression, Mastery, affixes, active skills, boons, effects, and statuses. It serves Objectives 1.1–1.4 and addresses P1 and P3. [[task:#29]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/29)
+The project separates measurable requirements from implementation details. The Goal 1 specification, [`docs/specs/goal1-flexible-player-progression.md`](../docs/specs/goal1-flexible-player-progression.md), defines starting classes, attributes/resources, leveling and respec, weapon progression, Mastery, affixes, active skills, boons, effects, and statuses. It serves Objectives 1.1–1.4 and addresses P1 and P3. [[task:#53]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/53)
 
-The Goal 2 specification, [`docs/specs/goal-2-action-gameplay-spec.md`](../docs/specs/goal-2-action-gameplay-spec.md), defines movement and traversal, the shared combat pipeline, and enemy encounter requirements. It serves Objectives 2.1–2.3 and addresses P1 and P3. [[task:#30]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/30)
+The Goal 2 specification, [`docs/specs/goal-2-action-gameplay-spec.md`](../docs/specs/goal-2-action-gameplay-spec.md), defines movement and traversal, the shared combat pipeline, and enemy encounter requirements. It serves Objectives 2.1–2.3 and addresses P1 and P3. [[task:#65]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/65)
 
-The Goal 3 specification, [`docs/specs/replayable-run-structure.md`](../docs/specs/replayable-run-structure.md), defines the three-Act route graph, node and reward progression, run-local tracking, and the build-variety playtest study. It serves Objectives 3.1–3.3 and addresses P2. [[task:#31]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/31)
+The Goal 3 specification, [`docs/specs/replayable-run-structure.md`](../docs/specs/replayable-run-structure.md), defines the three-Act route graph, node and reward progression, run-local tracking, and the build-variety playtest study. It serves Objectives 3.1–3.3 and addresses P2. [[task:#61]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/61)
 
 Supporting design and testing documents include the [starting playable class diagram](../docs/design/combat-class-diagram.md), the [playtest protocol](../docs/testing/playtest-protocol.md), the [prototype guide](../prototype/README.md), the [system overview](../docs/design/system-overview.md), and sprint-review records. The playtest protocol defines readiness requirements, consistent instructions, a session-recording format, follow-up questions, and an analysis plan for Objective 3.3. [[task:#48]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/48) [[task:#60]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/60)
 
 ### Objective implementation summary
 
-Objective 1.1 defines Knight, Mage, and Thief as the three starting classes. Each class has a distinct starting attribute/resource profile and class-specific traversal capability, while equipment remains unrestricted by class. [[story:#32]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/32)
+Objective 1.1 defines Knight, Mage, and Thief as the three starting classes. Each class has a distinct starting attribute/resource profile and class-specific traversal capability, while equipment remains unrestricted by class.
 
-Objective 1.2 defines Vigor, Strength, Dexterity, Mind, and Constitution together with Health, Stamina, and Mana. Run-local leveling awards three Attribute Points per level, and respec returns invested Attribute Points for reassignment. [[story:#33]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/33)
+Objective 1.2 defines Vigor, Strength, Dexterity, Mind, and Constitution together with Health, Stamina, and Mana. Run-local leveling awards three Attribute Points per level, and respec returns invested Attribute Points for reassignment.
 
-Objective 1.3 defines one active weapon at a time, replaceable weapons, S/A/B/C/D/E scaling grades, family-based Mastery retained across same-family replacements, randomized affixes, and up to three equipped active weapon skills. [[story:#34]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/34)
+Objective 1.3 defines one active weapon at a time, replaceable weapons, S/A/B/C/D/E scaling grades, family-based Mastery retained across same-family replacements, randomized affixes, and up to three equipped active weapon skills.
 
 ### Weapon progression (Objective 1.3)
  
@@ -248,7 +248,7 @@ Each acceptance criterion was checked in a test scene using a helper script that
 The main limitations are the double scaling described above, placeholder numbers for grades, Mastery thresholds, and affix ranges, and Mastery that unlocks nothing yet.
 
 
-Objective 1.4 defines shared boons, effects, and statuses that can modify attacks, resources, and status behavior. The system demonstrates multiple build interactions and tracks source/proc depth to prevent uncontrolled recursive triggers. [[story:#35]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/35)
+Objective 1.4 defines shared boons, effects, and statuses that can modify attacks, resources, and status behavior. The system demonstrates multiple build interactions and tracks source/proc depth to prevent uncontrolled recursive triggers.
 
 ### Boons, effects, and statuses (Objective 1.4)
  
@@ -303,9 +303,31 @@ The objective required four distinct builds which were verified through Unity Pl
 Dodge triggers exist but have not been tested and conditional damage and context overrides are also untested. Only two types of effects exist so far and boons are not offered as a reward for clearing a node yet. Stat values such as critical chance and cost reductions are currently placeholders used for playtesting.
 
 
-Objective 2.1 defines horizontal movement, jumping, gravity, ground detection, and class-specific traversal utilities. Completion is demonstrated in a handcrafted traversal room from entrance to exit. [[story:#36]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/36)
+### Movement and traversal (Objective 2.1)
 
-Objective 2.2 defines the shared combat pipeline: attacks check cooldowns, spend resources, apply scaling, resolve damage, and hit valid targets. A player can defeat a target with both a basic attack and an active ability. [[story:#37]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/37)
+Objective 2.1 defines horizontal movement, jumping, gravity, ground detection, and class-specific traversal utilities. The acceptance test follows the player from the entrance of the handcrafted traversal room to its exit.
+
+#### From input to landing
+
+A jump request and a landing are separate events. PlayerMovement records a request until the physics step, then checks the space immediately below the player's capsule. A collision with the side of a platform can occur while the player is still falling. Treating any contact as a landing would let the player climb a wall by repeatedly pressing jump. The controller checks the direction of the contact surface and the player's vertical velocity before it allows another jump.
+
+The ground check casts the capsule downward against the configured ground layers. The vertical component of the surface normal must reach 0.65, and upward velocity must be at most 0.01. The velocity check matters just after takeoff, when the floor can still be within the cast distance. The controller consumes the request even if the character is airborne. A failed attempt in midair should therefore leave the character standing after landing until the player presses jump again.
+
+The controller expresses jump height in world units. For a target height h and effective downward acceleration g, the launch speed is the square root of 2gh. A designer can adjust gravity to shorten the time in the air while keeping the target height fixed. The timing still affects how far the character can travel horizontally. A room check must therefore include the approach and landing on the next platform as well as the height of the jump.
+
+#### Class utility and shared movement
+
+PlayerMovement passes the current motion to ClassTraversal. When a utility takes control, it supplies velocity and gravity for that step. Applying ordinary horizontal acceleration again in the same step could steer a character out of a forced movement. The controller returns after applying the utility motion. Outside that interval it moves horizontal speed toward the input target and limits falling speed.
+
+| Class | Test in the traversal room | Expected observation |
+|---|---|---|
+| Knight | Dash in the air, then request another dash before landing after the cooldown expires. | The first dash spends the airborne use. A second airborne dash requires a landing first. |
+| Mage | Request a slam on the floor, then repeat from the air. | Only the airborne request starts the slam. |
+| Thief | Face the same direction on the ground and in the air and request a hop in each state. | The grounded hop moves opposite the facing direction. The airborne request cannot start a hop. |
+
+For each run, record the class, starting position, input sequence, expected landing and actual landing. Repeat a failed crossing from the same position with ordinary movement before changing a utility parameter. If the player reaches the platform but cannot jump again, inspect ground detection. If the player never reaches the edge, compare horizontal travel and time in the air. This separates a landing defect from a gap that the current movement settings cannot clear. [[task:#72]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/72)
+
+Objective 2.2 defines the shared combat pipeline: attacks check cooldowns, spend resources, apply scaling, resolve damage, and hit valid targets. A player can defeat a target with both a basic attack and an active ability.
 
 #### Purpose and approach
  
@@ -405,13 +427,13 @@ Verification is manual and was performed in `Test_Combat.unity`, where a trainin
 The limitations are that projectiles do not stop at walls, projectiles travel only left or right, attribute values come from a stand-in component, input is a temporary debug mapping, and all numbers are placeholders. There are no automated tests; the checks are manual.
 
 
-Objective 2.3 expanxds the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards. [[story:#38]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/38)
+Objective 2.3 expanxds the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards.
 
 
-Objective 3.1 defines a three-Act branching route graph with at least two route choices per Act. Selected nodes load handcrafted rooms, and completed rooms advance the run without fast-travel backtracking. [[story:#39]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/39)
+Objective 3.1 defines a three-Act branching route graph with at least two route choices per Act. Selected nodes load handcrafted rooms, and completed rooms advance the run without fast-travel backtracking.
 
 
-Objective 3.2 defines at least four node/reward types and run-local tracking for Gold, XP, Attribute Points, and Mastery. Completing nodes grants rewards that can affect later build or route decisions. (This needs to go back in section 2 -->) [[story:#40]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/40)
+Objective 3.2 defines at least four node/reward types and run-local tracking for Gold, XP, Attribute Points, and Mastery. Completing nodes grants rewards that can affect later build or route decisions. (This needs to go back in section 2 -->)
 
 ### Node rewards and run progression (Objective 3.2)
  
@@ -486,26 +508,61 @@ Checks were run in Unity Play Mode using the debug panel which shows every track
 `RunManager` reaches `AttributeSet` and `Health` by reflection which should be implemented in the future as a small interface. The route is displayed through a temporary debug panel rather than the three-Act branching map. The current prototype has no save data and all numbers, prices, and the XP curve are placeholder values.
 
 
-Objective 3.3 is the build-variety playtest study. At least five sessions will record starting class, weapon choices/replacements, route choices, major build decisions, and adaptations made in response to rewards or route options. [[story:#41]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/41) [[task:#48]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/48)
+### Build variety and player decisions (Objective 3.3)
+
+Objective 3.3 is the build-variety playtest study. At least five sessions will record starting class, weapon choices/replacements, route choices, major build decisions, and adaptations made in response to rewards or route options. [[task:#48]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/48)
+
+#### Preparing comparable sessions
+
+The study asks two separate questions. How many mechanically different builds do players produce? When a player changes direction, which option influenced that choice? The final inventory can answer part of the first question. It cannot tell us what the player intended before seeing a reward. The observer therefore records a build snapshot and a sequence of decisions for each session.
+
+Before recruiting a session into the comparison, the observer records the build commit and checks that a player can receive a starting weapon and element, see a build change, choose a reward and select a route. The observer uses the same starting instructions and explains the controls without recommending a build. If a missing route or a broken reward screen prevents a choice, the session becomes a pilot. The observer records the interruption and uses the pilot to improve the procedure. It does not count toward the five full sessions.
+
+#### Recording a decision
+
+| When | Evidence to record | Purpose |
+|---|---|---|
+| At the start | Session ID, commit, class, weapon, element and intended build | Establish the starting point for later comparisons. |
+| Before a choice | Current plan and the options the player can see | Distinguish an intended choice from an explanation given afterward. |
+| After a choice | Selected route or reward, stated reason and resulting change | Connect the choice to an observable effect. |
+| At the end | Final equipment, attributes, abilities and unresolved observations | Compare builds and identify evidence gaps. |
+
+For example, suppose a player plans to keep a weapon, sees a replacement and equips it. If the player explains that the offered skill changed the plan, the observer records a changed decision and links it to that reward. If the observer missed the earlier plan, the same equipment change receives an unclear classification. A player who explicitly decides to keep the original weapon has maintained the plan. These examples describe how to classify observations. They are hypothetical.
+
+#### Comparing sessions
+
+Two players may take different paths and finish with the same available actions. The observer compares the effects of their weapons, elements, upgrades and abilities before counting separate builds. A different appearance or route alone is insufficient. For every distinction, the report names the action or effect that differs. If the observer cannot verify the effect, the comparison remains uncertain.
+
+The report will give the number of full sessions, the number of individual testers and the number of pilots separately. For each decision category, it will report how many full sessions contain at least one example and give the total number of full sessions as the denominator. A player may keep a plan at one reward and revise it at the next, so the category counts can overlap. Session IDs and decision entries will support each example. With a small sample, the findings describe the choices observed in the tested build and leave long-term replayability open.
 
 ### Planned activities and Preview status
 
-The table below summarizes the objective-level work at the November 29 Preview. “Completed” means the linked GitHub objective is closed as completed; “Open” means additional acceptance criteria remain.
+The table below summarizes the objective-level work at the November 29 Preview. “Completed” means the corresponding GitHub objective is closed as completed; “Open” means additional acceptance criteria remain.
 
-| Goal | Issue | Planned activity | Preview status |
+| Goal | Objective | Planned activity | Preview status |
 |---|---|---|---|
-| Goal 1 | [#32](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/32) | Starting classes, distinct profiles, traversal utilities, unrestricted weapon families | **Completed** |
-| Goal 1 | [#33](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/33) | Five attributes, Health/Stamina/Mana, leveling, Attribute Points, respec | **Completed** |
-| Goal 1 | [#34](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/34) | Weapon replacement, scaling grades, Mastery, affixes, active skills | **Completed** |
-| Goal 1 | [#35](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/35) | Boons, effects, statuses, build interactions, controlled proc behavior | **Completed** |
-| Goal 2 | [#36](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/36) | Movement, traversal utilities, handcrafted traversal room | **Completed** |
-| Goal 2 | [#37](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/37) | Shared combat, ability costs, damage scaling, target defeat | **Completed** |
-| Goal 2 | [#38](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/38) | Three enemy encounter configurations with completion and rewards | **Open** |
-| Goal 3 | [#39](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/39) | Three-Act branching routes and handcrafted-room progression | **Open** |
-| Goal 3 | [#40](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/40) | Node/reward types and run-local Gold, XP/AP, and Mastery tracking | **Completed** |
-| Goal 3 | [#41](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/41) | Five-session playtest study and build-variety analysis | **Open — Sprint 4** |
+| Goal 1 | 1.1 | Starting classes, distinct profiles, traversal utilities, unrestricted weapon families | **Completed** |
+| Goal 1 | 1.2 | Five attributes, Health/Stamina/Mana, leveling, Attribute Points, respec | **Completed** |
+| Goal 1 | 1.3 | Weapon replacement, scaling grades, Mastery, affixes, active skills | **Completed** |
+| Goal 1 | 1.4 | Boons, effects, statuses, build interactions, controlled proc behavior | **Completed** |
+| Goal 2 | 2.1 | Movement, traversal utilities, handcrafted traversal room | **Completed** |
+| Goal 2 | 2.2 | Shared combat, ability costs, damage scaling, target defeat | **Completed** |
+| Goal 2 | 2.3 | Three enemy encounter configurations with completion and rewards | **Open** |
+| Goal 3 | 3.1 | Three-Act branching routes and handcrafted-room progression | **Open** |
+| Goal 3 | 3.2 | Node/reward types and run-local Gold, XP/AP, and Mastery tracking | **Completed** |
+| Goal 3 | 3.3 | Five-session playtest study and build-variety analysis | **Open — Sprint 4** |
 
 The remaining CPSC 490 work therefore focuses on completing the open encounter, route, and playtest objectives, integrating those systems with the menu-enabled prototype, and preparing a stable Preview build and documentation baseline for CPSC 491.
+
+### Supporting work for Appendix A
+
+The following tasks connect the proposal to the team’s planning, design and revision history. Appendix A lists the issue titles and links.
+
+- Sprint review and planning [[task:#47]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/47) [[task:#51]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/51) [[task:#59]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/59)
+- Specifications and design [[task:#56]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/56) [[task:#58]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/58) [[task:#74]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/74) [[task:#76]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/76)
+- Prototype effects [[task:#64]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/64)
+- Proposal drafting and review [[task:#49]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/49) [[task:#87]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/87) [[task:#88]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/88) [[task:#89]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/89) [[task:#90]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/90) [[task:#91]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/91) [[task:#93]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/93)
+- Final revisions [[task:#99]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/99) [[task:#101]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/101) [[task:#102]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/102) [[task:#103]](https://github.com/austin2578/CPSC490-G18-ProStrats/issues/103)
 
 ## 5. Project Outcomes
 
