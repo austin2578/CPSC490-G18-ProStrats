@@ -453,8 +453,6 @@ Objective 2.3 expands the shared combat foundation into enemy encounter configur
 
 Enemies and encounters give a player direct feedback on how powerful their build is. It creates a sense of challenge and the triumph of overcoming that challenge. It's about how the system affects the player, rather than just the medium for how they do things and how they interact with it. There is little purpose for having combat capabilities without enemies to use them on. Enemies can also encourage different builds. Bosses are intense challenges that can end a run. Common enemies need to know how/when to notice the player, and how they respond. Available movement paths and how to approach the player. They also need to know how close they must be to trigger their attack. (For ranged enemies, this would encourage them to back away if the player gets close.) If something specific needs to happen when an enemy's health reaches a certain threshold, like a second phase, or ending combat early, then the enemy needs to keep track of that.
 
-#### Data model
-
 #### Design decisions and rejected alternatives
 
 | Decision | Alternative considered | Reason for the choice |
@@ -471,8 +469,6 @@ Objective 3.1 defines a three-Act branching route graph with at least two route 
 #### Purpose and approach
 
 Choosing where to go gives the player agency and allows them to make optimal decisions based on their location in a given run. This also includes stuff like shops and (non-combative) NPC interactions.
-
-#### Data model
 
 #### Design decisions and rejected alternatives
 | Decision | Alternative considered | Reason for the choice |
