@@ -451,7 +451,7 @@ Objective 2.3 expands the shared combat foundation into enemy encounter configur
 
 #### Purpose and approach
 
-Enemies and encounters give a player direct feedback on how powerful their build is. It creates a sense of challenge and the triumph of overcoming that challenge. It's about how the system affects the player, rather than just the medium for how they do things and how they interact with it. There is little purpose for having combat capabilities without enemies to use them on. Enemies can also encourage different builds. Bosses are intense challenges that can end a run. Common enemies need to know how/when to notice the player, and how they respond. Available movement paths and how to approach the player. They also need to know how close they must be to trigger their attack. (For ranged, this would encourage them to back away if the player gets close.) Which attack do they use?
+Enemies and encounters give a player direct feedback on how powerful their build is. It creates a sense of challenge and the triumph of overcoming that challenge. It's about how the system affects the player, rather than just the medium for how they do things and how they interact with it. There is little purpose for having combat capabilities without enemies to use them on. Enemies can also encourage different builds. Bosses are intense challenges that can end a run. Common enemies need to know how/when to notice the player, and how they respond. Available movement paths and how to approach the player. They also need to know how close they must be to trigger their attack. (For ranged enemies, this would encourage them to back away if the player gets close.) If something specific needs to happen when an enemy's health reaches a certain threshold, like a second phase, or ending combat early, then the enemy needs to keep track of that.
 
 #### Data model
 
@@ -461,7 +461,7 @@ Enemies and encounters give a player direct feedback on how powerful their build
 |---|---|---|
 |Each type of enemy has its own stats and abilities, instead of by individuals, and any variations for subcategories would be children of the parent enemy|Each individual variation or different appearance would be its own unique enemy with its own behavior and abilities|It is far more efficient to do it with a parent enemy because the variations are likely minimal|
 |One of the bosses has a large health pool, and damage done to it carries over across runs.|All bosses' health pools reset to full after a run.|It gives players a sense of progression even when they lose.|
-|Some enemies might gain a resistance to whatever killed them in a previous run.|Enemies' resistances and weaknesses are predetermined by their type.|It encourages new playstyles, and makes the world seem more responsive.|
+|Some enemies might gain a resistance to whatever killed them in a previous run.|Enemies' resistances and weaknesses are predetermined by their type.|It encourages new playstyles and makes the world seem more responsive.|
 |Enemy projectiles might hurt each other.|Enemies are immune to their own attacks and each other's attacks.|A projectile that misses someone has the risk of hitting whoever is behind them, regardless of friend or foe in real life. Melee attacks are easier to control, but once a projectile is fired, it is out of their control. Allowing friendly fire between enemies enables clever positioning by the player to get them to attack each other, but it also puts the player at risk.|
 
 ### Branching three-act route (Objective 3.1)
@@ -470,7 +470,7 @@ Objective 3.1 defines a three-Act branching route graph with at least two route 
 
 #### Purpose and approach
 
-Choosing where to go gives the player agency and allows them to make optimal decisions based on their location in a given run.
+Choosing where to go gives the player agency and allows them to make optimal decisions based on their location in a given run. This also includes stuff like shops and (non-combative) NPC interactions.
 
 #### Data model
 
