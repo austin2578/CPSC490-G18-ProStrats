@@ -445,12 +445,32 @@ Verification is manual and was performed in `Test_Combat.unity`, where a trainin
 The limitations are that projectiles do not stop at walls, projectiles travel only left or right, attribute values come from a stand-in component, input is a temporary debug mapping, and all numbers are placeholders. There are no automated tests; the checks are manual.
 
 
+### Enemies and encounters (Objective 2.3)
 
 Objective 2.3 expands the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards.
 
+#### Purpose and approach
+
+Enemies and encounters give a player direct feedback on how powerful their build is. It creates a sense of challenge and the triumph of overcoming that challenge. It's about how the system affects the player, rather than just the medium for how they do things and how they interact with it. There is little purpose for having combat capabilities without enemies to use them on. Enemies can also encourage different builds. Bosses are intense challenges that can end a run.
+
+#### Data model
+
+#### Design decisions and rejected alternatives
+
+| Decision | Alternative considered | Reason for the choice |
+|---|---|---|
+
+### Branching three-act route (Objective 3.1)
 
 Objective 3.1 defines a three-Act branching route graph with at least two route choices per Act. Selected nodes load handcrafted rooms, and completed rooms advance the run without fast-travel backtracking.
 
+#### Purpose and approach
+
+#### Data model
+
+#### Design decisions and rejected alternatives
+| Decision | Alternative considered | Reason for the choice |
+|---|---|---|
 
 
 ### Node rewards and run progression (Objective 3.2)
