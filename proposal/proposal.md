@@ -255,18 +255,18 @@ The main limitations are the double scaling described above, placeholder numbers
 
 #### Purpose and approach
 
-Boons are temporary build modifiers that a player can obtain during a run. A boon can change a statists and responds to events that occur during combat. Each boon is a data asset that defines its stat modifiers and triggers. Since they can trigger other effects, every attack on a target will carry an `EffectContext` that tracks the proc depth and prevents it from infinitely looping. Statuses are a shared system that boons, weapons, and enemies will use to cast a lasting effect onto a target. 
+Boons are temporary build modifiers that a player can obtain during a run. A boon can change a status and responds to events that occur during combat. Each boon is a data asset that defines its stat modifiers and triggers. Since they can trigger other effects, every attack on a target will carry an `EffectContext` that tracks the proc depth and prevents it from infinitely looping. Statuses are a shared system that boons, weapons, and enemies will use to cast a lasting effect onto a target. 
 
 #### Data model
 ![Figure 9: Data model of the boon, effect, and status system](../proposal/Images/fig9.png)
 
 *Figure 9. Boon, effect, and status data model. Green classes are new in this objective, blue classes are shared contracts, and grey classes belong to the combat module.*
 
-Figure 9 shows the three types of assets and components of the prototype that use them. A `BoonDefinition` has stat modifiers and triggers. A `BoonTrigger` will wait for a combat event then names the effect that gets applied. The asset `EffectDefinition` has a single method `Execute`. Two effects have been implemented and adding a new effect only requires adding one sublcass before any boon can use it. `ExplosionEffect` applies damage to every target within a radius and `ApplyStatusEffect` will apply a status to a target.
+Figure 9 shows the three types of assets and components of the prototype that use them. A `BoonDefinition` has stat modifiers and triggers. A `BoonTrigger` will wait for a combat event then names the effect that gets applied. The asset `EffectDefinition` has a single method `Execute`. Two effects have been implemented and adding a new effect only requires adding one subclass before any boon can use it. `ExplosionEffect` applies damage to every target within a radius and `ApplyStatusEffect` will apply a status to a target.
 
 A `StatusDefinition` defines a status, its stacks, duration, and damage per tick. It can apply modifiers on the entity affected by the status. A status may define a threshold payoff such as Chill triggering a Freeze effect after reaching a certain amount of stacks. A `StatusController` is attached to any entity that can be affected by a status and keeps one `StatusInstance` for each active status and tracks who applied it.  
 
-`BoonController` is attached to the player next to `CombatStats`. When a boon is added, its modifiers are added to CombatStats and tagged witht he boon as their source. Removing the boon from the entity removes only these modifiers. Statuses use the same method to remove modifiers when the duration expires.
+`BoonController` is attached to the player next to `CombatStats`. When a boon is added, its modifiers are added to CombatStats and tagged with the boon as their source. Removing the boon from the entity removes only these modifiers. Statuses use the same method to remove modifiers when the duration expires.
 
 #### Combat stats and modifiers
 
@@ -286,11 +286,11 @@ Figure 10 follows a single sword attack moving through the boon system. `PlayerC
 
 For every event, `BoonController.Fire` will find the boons that respond to it. Before executing an effect it makes a child context on a level deeper than the current hit and adds the boon to the chain. Any damage dealt by the effect will inherit this child context and also become one level deeper. With logging enabled, the chain will print the boon names and the depth. 
 
-Two rules in `EffectContext` keep the the chains in check. The `MaxProcDepth` is 3 and `Fire` will not trigger a boon from a context at this ddepth. Since player actions start at a depth of 0, a single attack can trigger up to three effects. Damage can still be dealth at depth 3 but will not trigger any further effects. Each context also carries flags that determine what it can trigger. A child will recieve default flags based on its source. Permissions control which interactions are allowed while the maximum depth will guaruntee that every chain will eventually end.
+Two rules in `EffectContext` keep the the chains in check. The `MaxProcDepth` is 3 and `Fire` will not trigger a boon from a context at this depth. Since player actions start at a depth of 0, a single attack can trigger up to three effects. Damage can still be dealt at depth 3 but will not trigger any further effects. Each context also carries flags that determine what it can trigger. A child will recieve default flags based on its source. Permissions control which interactions are allowed while the maximum depth will guarantee that every chain will eventually end.
 
 #### Statuses
 
-Statuses are applied onto a target and its stacks can increase to the maximum thershold before the duration resets. The controller records the applier's context and updates the target's modifiers with the stack count. It raises a `StatusApplied` event that boons can react to. In each frame, the controller has a timer for every active status and deals damage as its tick interval passes. Burn in the test scene ticks for 2 damage for each second and expires after 3 seconds. A status is removed when its duration is depleted or if the target dies. Ticks use the same resolver as attacks but they can only deal damage and do not trigger and on hit boons.
+Statuses are applied onto a target and its stacks can increase to the maximum threshold before the duration resets. The controller records the applier's context and updates the target's modifiers with the stack count. It raises a `StatusApplied` event that boons can react to. In each frame, the controller has a timer for every active status and deals damage as its tick interval passes. Burn in the test scene ticks for 2 damage for each second and expires after 3 seconds. A status is removed when its duration is depleted or if the target dies. Ticks use the same resolver as attacks but they can only deal damage and do not trigger and on hit boons.
 
 #### Design decisions and rejected alternatives
 
@@ -446,7 +446,7 @@ The limitations are that projectiles do not stop at walls, projectiles travel on
 
 
 
-Objective 2.3 expanxds the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards.
+Objective 2.3 expands the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards.
 
 
 Objective 3.1 defines a three-Act branching route graph with at least two route choices per Act. Selected nodes load handcrafted rooms, and completed rooms advance the run without fast-travel backtracking.
@@ -471,7 +471,7 @@ The implementation is defined by three design goals. The first goal is that all 
 
 Figure 11 shows the main separation in the design. What a node is and what happens during a run is stored separately. `NodeDefinition` is a shared data asset. Each time a player enters a room, `RunSession` will create a `NodeVisit` with a unique instance ID. This allows the same node to appear multiple times during a run with each visit and rewards tracked independently.
 
-`RunSession` manages the rules  of the run and owns `RunProgress` which stores the run's numerical data. Only `RunManager` interacts with the player by listening to session events and writing the results to `AttributeSet` and `Health`. Requirements are chekced in the `IRunStats` interface which allows one requirement type to work with both a node and its choices.
+`RunSession` manages the rules  of the run and owns `RunProgress` which stores the run's numerical data. Only `RunManager` interacts with the player by listening to session events and writing the results to `AttributeSet` and `Health`. Requirements are checked in the `IRunStats` interface which allows one requirement type to work with both a node and its choices.
 
 #### Node and reward types
 
@@ -507,7 +507,7 @@ The objective asks for at least four node or reward types. The prototype content
 
 Figure 12 shows how a player progresses through a run. A run begins when the character selects a class and a starting passive. The player will enter an Act and open the map to see available routes. Each reachable node is represented by a door and walking through the door commits the player to the branch.
 
-The rooms are divived into five groups each with their own clear condition. For example, a combat room will end when all enemies are defeated and a shop node will end when the player leaves the room. Each fimished room will lead to a rewards step. This is where XP, Gold, and Mastery are granted and levelling up rewards the player with Attribute points. After recieving rewards, the player can explore the room for secret nodes or exit. As long as the room does not contain the Act Boss, the player can continue on to the next node. Health dropping to 0 will reset the run.
+The rooms are divided into five groups each with their own clear condition. For example, a combat room will end when all enemies are defeated and a shop node will end when the player leaves the room. Each finished room will lead to a rewards step. This is where XP, Gold, and Mastery are granted and levelling up rewards the player with Attribute points. After recieving rewards, the player can explore the room for secret nodes or exit. As long as the room does not contain the Act Boss, the player can continue on to the next node. Health dropping to 0 will reset the run.
 
 #### How rewards reach the player
 
@@ -515,7 +515,7 @@ The rooms are divived into five groups each with their own clear condition. For 
  
 *Figure 13. Reward sources, reward types, run-local storage, and the player components affected.*
 
-Figure 13 shows that all rewards pass through a single method called `RunSession.Grant`. This method uses the seeded randome generator to determinet he reward amount and routes it by type. It `RewardGranted` event that lists the source. Similar to the combat resolver, this provides a centralized place to validate and log rewards. XP is converted into levels using the equation 
+Figure 13 shows that all rewards pass through a single method called `RunSession.Grant`. This method uses the seeded random generator to  the reward amount and routes it by type. It `RewardGranted` event that lists the source. Similar to the combat resolver, this provides a centralized place to validate and log rewards. XP is converted into levels using the equation 
 
 > XP to next level = 100 + 50 × (current level − 1)
 
