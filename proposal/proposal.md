@@ -445,13 +445,39 @@ Verification is manual and was performed in `Test_Combat.unity`, where a trainin
 The limitations are that projectiles do not stop at walls, projectiles travel only left or right, attribute values come from a stand-in component, input is a temporary debug mapping, and all numbers are placeholders. There are no automated tests; the checks are manual.
 
 
+### Enemies and encounters (Objective 2.3)
 
 Objective 2.3 expands the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards.
 
+#### Purpose and approach
+
+Enemies and encounters give a player direct feedback on how powerful their build is. It creates a sense of challenge and the triumph of overcoming that challenge. It's about how the system affects the player, rather than just the medium for how they do things and how they interact with it. There is little purpose for having combat capabilities without enemies to use them on. Enemies can also encourage different builds. Bosses are intense challenges that can end a run. Common enemies need to know how/when to notice the player, and how they respond. Available movement paths and how to approach the player. They also need to know how close they must be to trigger their attack. (For ranged enemies, this would encourage them to back away if the player gets close.) If something specific needs to happen when an enemy's health reaches a certain threshold, like a second phase, or ending combat early, then the enemy needs to keep track of that.
+
+#### Design decisions and rejected alternatives
+
+| Decision | Alternative considered | Reason for the choice |
+|---|---|---|
+|Each type of enemy has its own stats and abilities, instead of by individuals, and any variations for subcategories would be children of the parent enemy|Each individual variation or different appearance would be its own unique enemy with its own behavior and abilities|It is far more efficient to do it with a parent enemy because the variations are likely minimal|
+|One of the bosses has a large health pool, and damage done to it carries over across runs.|All bosses' health pools reset to full after a run.|It gives players a sense of progression even when they lose.|
+|Some enemies might gain a resistance to whatever killed them in a previous run.|Enemies' resistances and weaknesses are predetermined by their type.|It encourages new playstyles and makes the world seem more responsive.|
+|Enemy projectiles might hurt each other.|Enemies are immune to their own attacks and each other's attacks.|A projectile that misses someone has the risk of hitting whoever is behind them, regardless of friend or foe in real life. Melee attacks are easier to control, but once a projectile is fired, it is out of their control. Allowing friendly fire between enemies enables clever positioning by the player to get them to attack each other, but it also puts the player at risk.|
+
+### Branching three-act route (Objective 3.1)
 
 Objective 3.1 defines a three-Act branching route graph with at least two route choices per Act. Selected nodes load handcrafted rooms, and completed rooms advance the run without fast-travel backtracking.
 
+#### Purpose and approach
 
+Choosing where to go gives the player agency and allows them to make optimal decisions based on their location in a given run. This also includes stuff like shops and (non-combative) NPC interactions.
+
+#### Design decisions and rejected alternatives
+| Decision | Alternative considered | Reason for the choice |
+|---|---|---|
+|Rooms will consist of rectangular platforms, straight walls, and floors|Curved walls, diagonal slopes, or otherwise unusual angles|While curved walls, slopes, and unusual angles might seem visually interesting, they don't significantly add to the gameplay experience and are extremely difficult to code.|
+|A node or symbol to represent the type of room on the map.|Preview image of the room itself.|Since rooms are randomly generated, not seeing exactly what the player is getting into adds suspense and reduces the cost of determining the appearance of the room that wasn't selected beforehand.|
+|Hanging platforms have ropes/chains that can be destroyed to drop or land on enemies.|Platforms will be stable and won't disappear.|It gives players an opportunity to be clever to defeat enemies, but at the risk of losing their platform and making traversal more difficult, or potentially dropping themselves.|
+|Different environments might affect the player and enemies. (e.g., ice is slippery, lava burns, spikes hurt, or a springy surface might increase how high they jump, water reduces fire damage but increases conductivity.)|Generic blocks that don't affect the player or enemies|Encourages environmental awareness.|
+|Node options won't be visible until the player can choose between them.|Player can see all node options across the acts, and plan accordingly.|It allows the run to secretly provide surprise mercy options when the player is struggling to save their run, but taking that option might prevent a more powerful build later on, and makes planning difficult.|
 
 ### Node rewards and run progression (Objective 3.2)
  
