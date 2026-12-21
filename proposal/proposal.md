@@ -158,10 +158,11 @@ Objective 1.1 defines Knight, Mage, and Thief as the three starting classes. Eac
 
 Objective 1.2 defines Vigor, Strength, Dexterity, Mind, and Constitution together with Health, Stamina, and Mana. Run-local leveling awards three Attribute Points per level, and respec returns invested Attribute Points for reassignment.
 
-Objective 1.3 defines one active weapon at a time, replaceable weapons, S/A/B/C/D/E scaling grades, family-based Mastery retained across same-family replacements, randomized affixes, and up to three equipped active weapon skills.
 
 ### Weapon progression (Objective 1.3)
  
+ Objective 1.3 defines one active weapon at a time, replaceable weapons, S/A/B/C/D/E scaling grades, family-based Mastery retained across same-family replacements, randomized affixes, and up to three equipped active weapon skills.
+
 #### Purpose and approach
  
 Weapon progression is the part of the build system that makes a new weapon a decision and not only a larger number. The implementation,and is in `prototype/ProjectRogue/Assets/Scripts/Weapons/`. It supports one active weapon at a time, replacement during a run, S to E attribute scaling grades, weapon-family Mastery that is retained across replacements within a family, randomized affixes, and up to three equipped active skills. It builds on the combat module and adds nothing to it except an interface implementation.
@@ -248,16 +249,24 @@ Each acceptance criterion was checked in a test scene using a helper script that
 The main limitations are the double scaling described above, placeholder numbers for grades, Mastery thresholds, and affix ranges, and Mastery that unlocks nothing yet.
 
 
-Objective 1.4 defines shared boons, effects, and statuses that can modify attacks, resources, and status behavior. The system demonstrates multiple build interactions and tracks source/proc depth to prevent uncontrolled recursive triggers.
-
 ### Boons, effects, and statuses (Objective 1.4)
- 
+
+ Objective 1.4 defines shared boons, effects, and statuses that can modify attacks, resources, and status behavior. The system demonstrates multiple build interactions and tracks source/proc depth to prevent uncontrolled recursive triggers.
+
 #### Purpose and approach
 
-Boons are temporary build modifiers that a player can obtain during a run. A boon can change a statists and responds to events that occur during combat. Each boon is a data asset that defines its stat modifiers and triggers. Since they can trigger other effects, every attack on a target will carry an `EffectContext` that tracks the proc depth and prevents it from infinitely looping. Statuses are a shared system that boons, weapons, and enemies will use to cast a lasting effect onto a target. 
+Boons are temporary build modifiers that a player can obtain during a run. A boon can change a status and responds to events that occur during combat. Each boon is a data asset that defines its stat modifiers and triggers. Since they can trigger other effects, every attack on a target will carry an `EffectContext` that tracks the proc depth and prevents it from infinitely looping. Statuses are a shared system that boons, weapons, and enemies will use to cast a lasting effect onto a target. 
 
 #### Data model
-(Add figure here)
+![Figure 9: Data model of the boon, effect, and status system](../proposal/Images/fig9.png)
+
+*Figure 9. Boon, effect, and status data model. Green classes are new in this objective, blue classes are shared contracts, and grey classes belong to the combat module.*
+
+Figure 9 shows the three types of assets and components of the prototype that use them. A `BoonDefinition` has stat modifiers and triggers. A `BoonTrigger` will wait for a combat event then names the effect that gets applied. The asset `EffectDefinition` has a single method `Execute`. Two effects have been implemented and adding a new effect only requires adding one subclass before any boon can use it. `ExplosionEffect` applies damage to every target within a radius and `ApplyStatusEffect` will apply a status to a target.
+
+A `StatusDefinition` defines a status, its stacks, duration, and damage per tick. It can apply modifiers on the entity affected by the status. A status may define a threshold payoff such as Chill triggering a Freeze effect after reaching a certain amount of stacks. A `StatusController` is attached to any entity that can be affected by a status and keeps one `StatusInstance` for each active status and tracks who applied it.  
+
+`BoonController` is attached to the player next to `CombatStats`. When a boon is added, its modifiers are added to CombatStats and tagged with the boon as their source. Removing the boon from the entity removes only these modifiers. Statuses use the same method to remove modifiers when the duration expires.
 
 #### Combat stats and modifiers
 
@@ -268,11 +277,20 @@ final value = (base + sum of flat modifiers) × (1 + sum of percent add modifier
 Each modifier is one of three types that gets applied in a fixed order. Flat bonuses are added to the base first. PercentAdd bonuses are summed before they are applied to ensure growth at a slower rate. Bonus stats including critical chance are considered flat modifiers. For example, a boon that states critical chance +1 will increase the chance from 0.05 to 1.05.
 
 #### How one attack passes through the system
-(Add figure here)
+
+![Figure 10: How attacks pass through boons and where the proc-depth limit stops a chain](../proposal/Images/fig10.png)
+
+*Figure 10. One attack passes through the boon system. Each effect a boon triggers gets a child context one level deeper and no boon may trigger at proc depth 3.*
+
+Figure 10 follows a single sword attack moving through the boon system. `PlayerCombat` starts at a depth of 0. Before applying any damage, the resolver raises a `PreDamage` event and the `BoonController` listens for this event. It then applies conditional damage bonuses before the resolver applies critical hits and calculates the total damage. Finally, it raises result events such as Crit, Hit, and Kill. 
+
+For every event, `BoonController.Fire` will find the boons that respond to it. Before executing an effect it makes a child context on a level deeper than the current hit and adds the boon to the chain. Any damage dealt by the effect will inherit this child context and also become one level deeper. With logging enabled, the chain will print the boon names and the depth. 
+
+Two rules in `EffectContext` keep the the chains in check. The `MaxProcDepth` is 3 and `Fire` will not trigger a boon from a context at this depth. Since player actions start at a depth of 0, a single attack can trigger up to three effects. Damage can still be dealt at depth 3 but will not trigger any further effects. Each context also carries flags that determine what it can trigger. A child will recieve default flags based on its source. Permissions control which interactions are allowed while the maximum depth will guarantee that every chain will eventually end.
 
 #### Statuses
 
-Statuses are applied onto a target and its stacks can increase to the maximum thershold before the duration resets. The controller records the applier's context and updates the target's modifiers with the stack count. It raises a `StatusApplied` event that boons can react to. In each frame, the controller has a timer for every active status and deals damage as its tick interval passes. Burn in the test scene ticks for 2 damage for each second and expires after 3 seconds. A status is removed when its duration is depleted or if the target dies. Ticks use the same resolver as attacks but they can only deal damage and do not trigger and on hit boons.
+Statuses are applied onto a target and its stacks can increase to the maximum threshold before the duration resets. The controller records the applier's context and updates the target's modifiers with the stack count. It raises a `StatusApplied` event that boons can react to. In each frame, the controller has a timer for every active status and deals damage as its tick interval passes. Burn in the test scene ticks for 2 damage for each second and expires after 3 seconds. A status is removed when its duration is depleted or if the target dies. Ticks use the same resolver as attacks but they can only deal damage and do not trigger and on hit boons.
 
 #### Design decisions and rejected alternatives
 
@@ -331,7 +349,7 @@ Objective 2.2 defines the shared combat pipeline: attacks check cooldowns, spend
 
 #### Purpose and approach
  
-The combat system is the part of Project Rogue that turns a character's build into something the player can feel. Attribute investment, weapon scaling grades, and resource costs only matter if an attack visibly changes because of them, so the combat code was written first and every later system was designed to plug into it. The work was done as a sequence of small tasks and merged in [PR #45](https://github.com/austin2578/CPSC490-G18-ProStrats/pull/45). The code is in `prototype/ProjectRogue/Assets/Scripts/Combat/`, and the behavior can be inspected in `Assets/Scenes/Test_Combat.unity`.
+The combat system is the part of Project Rogue that turns a character's build into something the player can feel. Attribute investment, weapon scaling grades, and resource costs only matter if an attack visibly changes because of them, so the combat code was written first and every later system was designed to plug into it. The code is in `prototype/ProjectRogue/Assets/Scripts/Combat/`, and the behavior can be inspected in `Assets/Scenes/Test_Combat.unity`.
 
 Three design goals shaped the implementation. The first is a single damage path: every basic attack, active ability, and later enemy attack ends in the same two functions, so a rule about damage is written once and verified once. The second is data-driven content: an attack is a data asset that can be created and tuned in the Unity Inspector, so adding an ability does not require writing code. The third is independence: the combat module compiles and runs without the weapon system, the attribute system, or the enemy system being present, because those are built by different people in separate pull requests.
 
@@ -427,23 +445,33 @@ Verification is manual and was performed in `Test_Combat.unity`, where a trainin
 The limitations are that projectiles do not stop at walls, projectiles travel only left or right, attribute values come from a stand-in component, input is a temporary debug mapping, and all numbers are placeholders. There are no automated tests; the checks are manual.
 
 
-Objective 2.3 expanxds the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards.
+
+Objective 2.3 expands the shared combat foundation into enemy encounter configurations in which enemies engage the player, attack, take damage, die, and trigger encounter completion and rewards.
 
 
 Objective 3.1 defines a three-Act branching route graph with at least two route choices per Act. Selected nodes load handcrafted rooms, and completed rooms advance the run without fast-travel backtracking.
 
 
-Objective 3.2 defines at least four node/reward types and run-local tracking for Gold, XP, Attribute Points, and Mastery. Completing nodes grants rewards that can affect later build or route decisions. (This needs to go back in section 2 -->)
 
 ### Node rewards and run progression (Objective 3.2)
  
+ Objective 3.2 defines at least four node/reward types and run-local tracking for Gold, XP, Attribute Points, and Mastery. Completing nodes grants rewards that can affect later build or route decisions.
+
 #### Purpose and approach
+
 Run progression and node rewards is the part of the game system that makes completing a node important for the rest of the run. Each room the player chooses to clear is considered a node that will grant the player rewards upon clearing. Various rewards are available (Gold, XP, Attribute points, and Mastery) and allow the player to unlock different choices and previously locked nodes. This feedback loop is the core of the code implemented in `prototype/ProjectRogue/Assets/Scripts/Run/`.
 
 The implementation is defined by three design goals. The first goal is that all the nodes are data assets that contain the entry requirements, completion rewards, and choices offered to the player. This is necessary for testing in the Unity Inspector so other teammates can add a new event or example node. The second goal is that the run state is cleared when the run ends. This ensures that Gold, XP, Attribute points, and Mastery are run-local. The class’ starting attributes are never modified while other aspects of the build are contained in one object at the start of the run and thrown away when the next run begins. The third goal is that the reward system is independent from the map. `RunSession` checks requirements, grants rewards, and marks a node as cleared but does not check where a node sits or which nodes it is connected to. The three-Act route graph from Objective 3.1 is still open and a temporary debug panel was created to offer nodes and choices to the player. This allows the whole loop to be played and tested. 
  
 #### Data model
-(Add diagram here)
+
+![Figure 11: Data model of the run-progression system](../proposal/Images/fig11.png)
+
+*Figure 11. Run-progression data model.*
+
+Figure 11 shows the main separation in the design. What a node is and what happens during a run is stored separately. `NodeDefinition` is a shared data asset. Each time a player enters a room, `RunSession` will create a `NodeVisit` with a unique instance ID. This allows the same node to appear multiple times during a run with each visit and rewards tracked independently.
+
+`RunSession` manages the rules  of the run and owns `RunProgress` which stores the run's numerical data. Only `RunManager` interacts with the player by listening to session events and writing the results to `AttributeSet` and `Health`. Requirements are checked in the `IRunStats` interface which allows one requirement type to work with both a node and its choices.
 
 #### Node and reward types
 
@@ -472,10 +500,26 @@ The objective asks for at least four node or reward types. The prototype content
 | Act 1 Boss | Boss | none | 120–150 Gold, 200 XP, 2 Mastery | none |
 
 #### The node lifecycle
-(Add run room reward flow diagram here)
+
+![Figure 12: Entering, playing, and completing a node](../docs/design/diagrams/run-room-reward-flow.png)
+
+*Figure 12. Run, room, and reward flow.*
+
+Figure 12 shows how a player progresses through a run. A run begins when the character selects a class and a starting passive. The player will enter an Act and open the map to see available routes. Each reachable node is represented by a door and walking through the door commits the player to the branch.
+
+The rooms are divided into five groups each with their own clear condition. For example, a combat room will end when all enemies are defeated and a shop node will end when the player leaves the room. Each finished room will lead to a rewards step. This is where XP, Gold, and Mastery are granted and levelling up rewards the player with Attribute points. After recieving rewards, the player can explore the room for secret nodes or exit. As long as the room does not contain the Act Boss, the player can continue on to the next node. Health dropping to 0 will reset the run.
 
 #### How rewards reach the player
-(Add diagram here)
+
+![Figure 13: How rewards are routed to run progress and to the player](../proposal/Images/fig13.png)
+ 
+*Figure 13. Reward sources, reward types, run-local storage, and the player components affected.*
+
+Figure 13 shows that all rewards pass through a single method called `RunSession.Grant`. This method uses the seeded random generator to  the reward amount and routes it by type. It `RewardGranted` event that lists the source. Similar to the combat resolver, this provides a centralized place to validate and log rewards. XP is converted into levels using the equation 
+
+> XP to next level = 100 + 50 × (current level − 1)
+
+so the next level will need 100 XP in total and level 3 will need 250 XP. Each level adds three Attribute points for the player to use. `RunManager` writes the new totals to `AttributeSet` which are then read by combat and weapon scaling. Class baselines attributes are stored separately to ensure they are unaffected by a respec.
 
 #### Design decisions and rejected alternatives
 
@@ -670,6 +714,11 @@ Claude assisted with Markdown formatting in `docs/design/ui-screens.md`. The con
 ### Goals and objectives (§2) — task #28
 
 AI assistance was used during drafting and review of the measurable goals and objectives. The final objective wording was checked against the linked GitHub epics and stories and retained as the project's requirements baseline.
+
+### Finish diagrams for proposal section 4 and update section 7 — task #103
+
+AI assitance was used to create system diagrams and assist with some markdown formatting.
+
 
 ## 8. References
 
