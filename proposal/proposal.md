@@ -459,6 +459,10 @@ Enemies and encounters give a player direct feedback on how powerful their build
 
 | Decision | Alternative considered | Reason for the choice |
 |---|---|---|
+|Each type of enemy has its own stats and abilities, instead of by individuals, and any variations for subcategories would be children of the parent enemy|Each individual variation or different appearance would be its own unique enemy with its own behavior and abilities|It is far more efficient to do it with a parent enemy because the variations are likely minimal|
+|One of the bosses has a large health pool, and damage done to it carries over across runs.|All bosses' health pools reset to full after a run.|It gives players a sense of progression even when they lose.|
+|Some enemies might gain a resistance to whatever killed them in a previous run.|Enemies' resistances and weaknesses are predetermined by their type.|It encourages new playstyles, and makes the world seem more responsive.|
+
 
 ### Branching three-act route (Objective 3.1)
 
@@ -466,12 +470,17 @@ Objective 3.1 defines a three-Act branching route graph with at least two route 
 
 #### Purpose and approach
 
+Choosing where to go gives the player agency and allows them to make optimal decisions based on where they are in a given run.
+
 #### Data model
 
 #### Design decisions and rejected alternatives
 | Decision | Alternative considered | Reason for the choice |
 |---|---|---|
-
+|Rooms will consist of rectangular platforms, straight walls, and floors|Curved walls, diagonal slopes, or otherwise unusual angles|While curved walls, slopes, and unusual angles might seem visually interesting, they don't significantly add to the gameplay experience and are extremely difficult to code.|
+|A node or symbol to represent the type of room on the map.|Preview image of the room itself.|Since rooms are randomly generated, not seeing exactly what the player is getting into adds suspense and reduces the cost of determining the appearance of the room that wasn't selected beforehand.|
+|Hanging platforms have ropes/chains that can be destroyed to drop or land on enemies.|Platforms will be stable and won't disappear.|It gives players an opportunity to be clever to defeat enemies, but at the risk of losing their platform and making traversal more difficult, or potentially dropping themselves.|
+|Different environments might affect the player and enemies. (e.g., ice is slippery, lava burns, spikes hurt, or a springy surface might increase how high they jump, water reduces fire damage but increases conductivity.)|Generic blocks that don't affect the player or enemies|Encourages environmental awareness.|
 
 ### Node rewards and run progression (Objective 3.2)
  
